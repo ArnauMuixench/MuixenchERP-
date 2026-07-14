@@ -3,10 +3,12 @@ package com.projecte.configuracio.daos.servei;
 import jakarta.mail.*;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import org.springframework.stereotype.Service;
 
 import java.io.UnsupportedEncodingException;
 import java.util.Properties;
 
+@Service
 public class CorreuServei {
     private static final String EMAIL = System.getenv("EMAIL_APP");
     private static final String PASSWORD = System.getenv("EMAIL_PASS");

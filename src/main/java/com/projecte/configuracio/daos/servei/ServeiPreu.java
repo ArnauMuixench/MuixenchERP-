@@ -8,12 +8,14 @@ import com.projecte.configuracio.daos.servei.excepcions.cli.NumHoresNoValidExcep
 import com.projecte.configuracio.daos.servei.excepcions.cli.PlataformaNulaException;
 import com.projecte.configuracio.daos.servei.excepcions.cli.QuantitatInvalidaException;
 import com.projecte.configuracio.daos.servei.excepcions.usu.UsuariNulException;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.EnumMap;
 import java.util.Map;
 
+@Service
 public class ServeiPreu {
 
     private static final BigDecimal PREU_HORA_EURO = new BigDecimal("10.52");

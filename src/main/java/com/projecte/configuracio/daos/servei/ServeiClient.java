@@ -9,6 +9,7 @@ import com.projecte.configuracio.daos.servei.excepcions.usu.ValidacioException;
 import com.projecte.configuracio.hivernacle.FactoriaSessions;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ A FUTUR: En quant s'implementin ServeiPreu i ServeiBenefici, s'hauran d'actualit
 de desar.
 * */
 
+@Service
 public class ServeiClient {
     private final ClientDAO dao = new ClientDAO();
 

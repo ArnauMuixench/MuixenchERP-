@@ -2,10 +2,12 @@ package com.projecte.configuracio.daos.servei;
 
 import com.projecte.classes.Client;
 import com.projecte.configuracio.daos.servei.excepcions.cli.ClientNulException;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+@Service
 public class ServeiBenefici {
     private final ServeiPreu serveiPreu = new ServeiPreu();
     private static final BigDecimal COST_HORA = new BigDecimal("5.30");

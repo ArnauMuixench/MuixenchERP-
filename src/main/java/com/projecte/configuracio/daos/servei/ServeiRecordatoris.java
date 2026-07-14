@@ -2,11 +2,13 @@ package com.projecte.configuracio.daos.servei;
 
 import com.projecte.classes.Client;
 import com.projecte.classes.recordatoris.Recordatori;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+@Service
 public class ServeiRecordatoris {
     private final ServeiClient serveiClient;
 

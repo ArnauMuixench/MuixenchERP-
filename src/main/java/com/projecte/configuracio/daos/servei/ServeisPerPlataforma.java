@@ -1,9 +1,11 @@
 package com.projecte.configuracio.daos.servei;
 
 import com.projecte.classes.enums.cli.PlataformaContacte;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class ServeisPerPlataforma {
     public static List<String> obtenirServeis(PlataformaContacte plat) {
         return switch (plat) {

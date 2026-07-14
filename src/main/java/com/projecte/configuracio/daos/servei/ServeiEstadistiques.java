@@ -6,11 +6,13 @@ import com.projecte.classes.enums.cli.Pais;
 import com.projecte.classes.enums.cli.PlataformaContacte;
 import com.projecte.classes.enums.cli.EstatComanda;
 import com.projecte.gui.estadistiques.ResumEstadistiques;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+@Service
 public class ServeiEstadistiques {
     private final ServeiClient serveiClient;
 

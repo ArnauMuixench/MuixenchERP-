@@ -12,10 +12,12 @@ import com.projecte.configuracio.hivernacle.FactoriaSessions;
 import com.projecte.gui.util.Validacions;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public class ServeiUsuari {
     private final UsuariDAO dao = new UsuariDAO();
 
