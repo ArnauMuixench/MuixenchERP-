@@ -13,6 +13,6 @@ public interface UsuariRepository extends JpaRepository<Usuari, Integer> {
     Optional<Usuari> findByCorreuElectronic(String correuElectronic);
     Optional<Usuari> findByTokenValidacio(String tokenValidacio);
 
-    boolean existByNomUsuari(String nomUsuari);
-    boolean existByCorreuElectronic(String correuElectronic);
+    boolean existsByNomUsuari(String nomUsuari);
+    boolean existsByCorreuElectronic(String correuElectronic);
 }

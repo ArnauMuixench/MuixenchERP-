@@ -221,13 +221,13 @@ public class ServeiUsuari {
     }
 
     private void comprovarExistenciaNomUsuari(Usuari usuari) {
-        if (usuariRepository.existByNomUsuari(usuari.getNomUsuari())) {
+        if (usuariRepository.existsByNomUsuari(usuari.getNomUsuari())) {
             throw new JaEnUsException("Aquest nom d'usuari ja està en ús");
         }
     }
 
     private void comprovarExistenciaCorreu(Usuari usuari) {
-        if (usuariRepository.existByCorreuElectronic(usuari.getCorreuElectronic())) {
+        if (usuariRepository.existsByCorreuElectronic(usuari.getCorreuElectronic())) {
             throw new JaEnUsException("Aquest correu electrònic ja està en ús");
         }
     }
