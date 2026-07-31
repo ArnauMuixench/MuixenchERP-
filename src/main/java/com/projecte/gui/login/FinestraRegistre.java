@@ -1,11 +1,13 @@
 package com.projecte.gui.login;
 
 import com.projecte.classes.Usuari;
-import com.projecte.configuracio.daos.servei.ServeiUsuari;
-import com.projecte.gui.tema.Botons;
+import com.projecte.configuracio.servei.ServeiUsuari;
+import com.projecte.gui.tema.apis.Botons;
 import com.projecte.gui.tema.PlaceHolderPasswordField;
 import com.projecte.gui.tema.PlaceHolderTextField;
-import com.projecte.gui.tema.TemaUI;
+import com.projecte.gui.tema.apis.Panells;
+import com.projecte.gui.tema.apis.TemaUI;
+import com.projecte.gui.tema.apis.GridBagConstraintsUtil;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
@@ -14,6 +16,7 @@ import java.awt.*;
 public class FinestraRegistre extends JFrame {
 
     private final ServeiUsuari serveiUsuari;
+    private final Navegador navegador;
 
     private JLabel titol;
     private JLabel subtitol;
@@ -26,15 +29,16 @@ public class FinestraRegistre extends JFrame {
     private JButton botoRegistrar;
     private JButton botoTornar;
 
-    public FinestraRegistre() {
-        serveiUsuari = new ServeiUsuari();
+    public FinestraRegistre(ServeiUsuari serveiUsuari, Navegador navegador) {
+        this.serveiUsuari = serveiUsuari;
+        this.navegador = navegador;
 
         inicialitzarComponents();
         configurarFinestra();
         configurarLayout();
         configurarEvents();
 
-        Navegador.registrarRegistre(this);
+        navegador.registrarRegistre(this);
 
         TemaUI.aplicarFrame(this);
 
@@ -44,15 +48,10 @@ public class FinestraRegistre extends JFrame {
     }
 
     private void inicialitzarComponents() {
-        titol = new JLabel("MUIXENCH ERP");
-        titol.setHorizontalAlignment(SwingConstants.CENTER);
-        titol.setFont(new Font("SansSerif", Font.BOLD, 28));
+        titol = TemaUI.crearTitol("MUIXENCH-ERP");
+        subtitol = TemaUI.crearSubtitol("Crea el teu compte per començar");
 
-        subtitol = new JLabel("Crea el teu compte per començar");
-        subtitol.setHorizontalAlignment(SwingConstants.CENTER);
-        subtitol.setForeground(Color.GRAY);
-
-        textNomUsuari = new PlaceHolderTextField(20, "Escriu el teu nom d'usuari");
+        textNomUsuari = new PlaceHolderTextField(20, "Escriu aquí");
         textCorreuElectronic = new PlaceHolderTextField(20, "Introdueix el teu correu electrònic");
         textContrassenya = new PlaceHolderPasswordField(20, "Introdueix la teva contrassenya");
         textConfirmacio = new PlaceHolderPasswordField(20, "Confirma la teva contrassenya");
@@ -70,74 +69,29 @@ public class FinestraRegistre extends JFrame {
     }
 
     private void configurarLayout() {
-        JPanel capsalera = new JPanel();
-        capsalera.setLayout(new BoxLayout(capsalera, BoxLayout.Y_AXIS));
-        capsalera.setBorder(BorderFactory.createEmptyBorder(25, 20, 15, 20));
+        JPanel capsalera = Panells.capsalera(titol, subtitol);
 
-        titol.setAlignmentX(Component.CENTER_ALIGNMENT);
-        subtitol.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel panellPrincipal = Panells.formulari();
 
-        capsalera.add(titol);
-        capsalera.add(Box.createVerticalStrut(5));
-        capsalera.add(subtitol);
-
-        JPanel panellPrincipal = new JPanel(new GridBagLayout());
-        panellPrincipal.setBorder(BorderFactory.createEmptyBorder(25, 30, 25, 30));
-
-        GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.insets= new Insets(10, 10, 10, 10);
-
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        GridBagConstraints gbc = GridBagConstraintsUtil.crear(new Insets(10, 10, 10, 10));
 
         int fila = 0;
 
-        gbc.gridx = 0;
-        gbc.gridy = fila;
-        panellPrincipal.add(new JLabel("Nom d'usuari:"), gbc);
+        panellPrincipal.add(TemaUI.crearEtiqueta("Nom d'usuari:"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
+        panellPrincipal.add(textNomUsuari, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
 
-        gbc.gridx = 1;
-        panellPrincipal.add(textNomUsuari, gbc);
+        panellPrincipal.add(TemaUI.crearEtiqueta("Correu electrònic:"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
+        panellPrincipal.add(textCorreuElectronic, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
 
-        fila ++;
+        panellPrincipal.add(TemaUI.crearEtiqueta("Contrassenya:"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
+        panellPrincipal.add(textContrassenya, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
 
-        gbc.gridx = 0;
-        gbc.gridy = fila;
-        panellPrincipal.add(new JLabel("Correu electrònic:"), gbc);
+        panellPrincipal.add(TemaUI.crearEtiqueta("Confirmar contrassenya:"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
+        panellPrincipal.add(textConfirmacio, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
 
-        gbc.gridx = 1;
-        panellPrincipal.add(textCorreuElectronic, gbc);
+        JPanel panellBotons = Panells.botonsFlow(botoRegistrar, botoTornar);
 
-        fila++;
-
-        gbc.gridx = 0;
-        gbc.gridy = fila;
-        panellPrincipal.add(new JLabel("Contrassenya:"), gbc);
-
-        gbc.gridx = 1;
-        panellPrincipal.add(textContrassenya, gbc);
-
-        fila++;
-
-        gbc.gridx = 0;
-        gbc.gridy = fila;
-        panellPrincipal.add(new JLabel("Confirmar contrassenya:"), gbc);
-
-        gbc.gridx = 1;
-        panellPrincipal.add(textConfirmacio, gbc);
-
-        fila++;
-
-        JPanel panellBotons = new JPanel(new FlowLayout(FlowLayout.CENTER));
-
-        panellBotons.add(botoRegistrar);
-        panellBotons.add(botoTornar);
-
-        gbc.gridx = 0;
-        gbc.gridy = fila;
-        gbc.gridwidth = 2;
-
-        panellPrincipal.add(panellBotons, gbc);
+        panellPrincipal.add(panellBotons, GridBagConstraintsUtil.posicio(gbc, 0, fila, 2));
 
         add(capsalera, BorderLayout.NORTH);
         add(panellPrincipal, BorderLayout.CENTER);
@@ -164,7 +118,7 @@ public class FinestraRegistre extends JFrame {
 
             dispose();
 
-            Navegador.obrirFinestraVerificacio(token);
+            navegador.obrirFinestraVerificacio(token);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }

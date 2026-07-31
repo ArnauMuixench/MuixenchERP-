@@ -1,8 +1,8 @@
 package com.projecte.gui.estadistiques;
 
-import com.projecte.gui.estadistiques.ResumEstadistiques;
-import com.projecte.configuracio.daos.servei.ServeiEstadistiques;
-import com.projecte.gui.tema.TemaUI;
+import com.projecte.configuracio.servei.ServeiEstadistiques;
+import com.projecte.gui.tema.apis.Panells;
+import com.projecte.gui.tema.apis.TemaUI;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -30,8 +30,8 @@ public class PanellEstadistiques extends JPanel {
     private TargetaEstadistica targetaUSD;
     private TargetaEstadistica targetaMXN;
 
-    public PanellEstadistiques() {
-        servei = new ServeiEstadistiques();
+    public PanellEstadistiques(ServeiEstadistiques servei) {
+        this.servei = servei;
 
         inicialitzarComponents();
         configurarLayout();
@@ -69,7 +69,7 @@ public class PanellEstadistiques extends JPanel {
 
         setBorder(new EmptyBorder(20, 20, 20, 20));
 
-        JPanel contingut = new JPanel();
+        JPanel contingut = Panells.vertical();
         contingut.setLayout(new BoxLayout(contingut, BoxLayout.Y_AXIS));
 
         contingut.add(crearSeccio(
@@ -101,8 +101,7 @@ public class PanellEstadistiques extends JPanel {
                 targetaMXN
         ));
 
-        contingut.setBackground(Color.YELLOW);
-        contingut.setOpaque(true);
+        TemaUI.aplicarPanell(contingut);
 
         add(contingut, BorderLayout.NORTH);
     }

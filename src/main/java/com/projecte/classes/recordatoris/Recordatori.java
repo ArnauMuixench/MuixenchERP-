@@ -10,6 +10,8 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
+//Classe que simbolitza cada recordatori d'entrega d'un projecte
+
 @NoArgsConstructor
 @Getter
 @Setter

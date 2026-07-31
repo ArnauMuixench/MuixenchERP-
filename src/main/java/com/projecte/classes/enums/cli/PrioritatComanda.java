@@ -1,20 +1,21 @@
 package com.projecte.classes.enums.cli;
 
-public enum PrioritatComanda {
-    LLUNYANA(4),
-    NORMAL(3),
-    PROPERA(2),
-    URGENT(1),
-    ENDARRERIDA(0);
+import lombok.Getter;
 
+@Getter
+public enum PrioritatComanda {
+    LLUNYANA("Entrega llunyana", 4),
+    NORMAL("Entrega normal", 3),
+    PROPERA("Entrega propera", 2),
+    URGENT("Entrega urgent", 1),
+    ENDARRERIDA("Entrega endarrerida", 0);
+
+    private final String tipusPrioritat;
     private final int ordre;
 
-    PrioritatComanda(int ordre) {
+    PrioritatComanda(String tipusPrioritat, int ordre) {
+        this.tipusPrioritat = tipusPrioritat;
         this.ordre = ordre;
-    }
-
-    public int ordre() {
-        return ordre;
     }
 
     public boolean esUrgent() {
@@ -27,12 +28,6 @@ public enum PrioritatComanda {
 
     @Override
     public String toString() {
-        return switch (this) {
-            case LLUNYANA -> "Entrega llunyana";
-            case NORMAL -> "Entrega normal";
-            case PROPERA -> "Entrega propera";
-            case URGENT -> "Entrega urgent";
-            case ENDARRERIDA -> "Entrega endarrerida";
-        };
+        return getTipusPrioritat();
     }
 }

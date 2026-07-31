@@ -1,25 +1,31 @@
 package com.projecte;
 
-import com.projecte.gui.login.FinestraLogin;
-
 import com.formdev.flatlaf.FlatLightLaf;
+import com.projecte.gui.util.Navegador;
+import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import javax.swing.*;
 
 @SpringBootApplication
 public class App {
     public static void main(String[] args) {
-        iniciarAplicacio();
-    }
 
-    public static void iniciarAplicacio() {
-        try {
-            UIManager.setLookAndFeel(new FlatLightLaf());
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
+        SpringApplication app = new SpringApplication(App.class);
+        app.setHeadless(false);
+        ConfigurableApplicationContext context = app.run(args);
 
-        SwingUtilities.invokeLater(() -> new FinestraLogin());
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(new FlatLightLaf());
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+
+            Navegador navegador = context.getBean(Navegador.class);
+
+            navegador.obrirLogin();
+        });
     }
 }

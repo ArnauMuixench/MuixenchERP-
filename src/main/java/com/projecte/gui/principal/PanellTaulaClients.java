@@ -3,28 +3,30 @@ package com.projecte.gui.principal;
 import com.projecte.classes.Client;
 import com.projecte.gui.models.TaulaClients;
 import com.projecte.gui.render.RenderEstatComanda;
-import com.projecte.gui.tema.ColorsUI;
+import com.projecte.gui.tema.apis.ColorsUI;
 import com.projecte.gui.render.RendererPrioritatComanda;
-import com.projecte.gui.tema.RenderPreu;
+import com.projecte.gui.render.RenderPreu;
 import lombok.Getter;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableCellRenderer;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
 public class PanellTaulaClients extends JPanel {
-    private JTable taula;
-    private TaulaClients model;
-    private RendererPrioritatComanda prioritatComanda;
+    private final JTable taula;
+    private final TaulaClients model;
+    private final RendererPrioritatComanda prioritatComanda;
 
     private final RenderPreu renderPreu = new RenderPreu();
     private final RenderEstatComanda estatComanda = new RenderEstatComanda();
 
+    private static final int[] AMPLADES = {50, 130, 110, 90, 80, 100, 120, 110, 85, 110, 110, 110, 110, 85};
+
     public PanellTaulaClients() {
-        setLayout(new BorderLayout());
         model = new TaulaClients(new ArrayList<>());
         taula = new JTable(model);
 
@@ -72,7 +74,7 @@ public class PanellTaulaClients extends JPanel {
             return null;
         }
 
-        int filaModel = taula.convertColumnIndexToModel(filaVista);
+        int filaModel = taula.convertRowIndexToModel(filaVista);
 
         return model.getClientAt(filaModel);
     }
@@ -86,35 +88,24 @@ public class PanellTaulaClients extends JPanel {
     }
 
     private void configurarColumnes() {
-        taula.getColumnModel().getColumn(0).setPreferredWidth(50);
-        taula.getColumnModel().getColumn(1).setPreferredWidth(130);
-        taula.getColumnModel().getColumn(2).setPreferredWidth(110);
-        taula.getColumnModel().getColumn(3).setPreferredWidth(90);
-        taula.getColumnModel().getColumn(4).setPreferredWidth(80);
-        taula.getColumnModel().getColumn(5).setPreferredWidth(100);
-        taula.getColumnModel().getColumn(6).setPreferredWidth(120);
-        taula.getColumnModel().getColumn(7).setPreferredWidth(105);
-        taula.getColumnModel().getColumn(8).setPreferredWidth(85);
-        taula.getColumnModel().getColumn(9).setPreferredWidth(110);
-        taula.getColumnModel().getColumn(10).setPreferredWidth(110);
-        taula.getColumnModel().getColumn(11).setPreferredWidth(110);
-        taula.getColumnModel().getColumn(12).setPreferredWidth(110);
-        taula.getColumnModel().getColumn(13).setPreferredWidth(85);
+        for (int i = 0; i < AMPLADES.length; i++) {
+            taula.getColumnModel().getColumn(i).setPreferredWidth(AMPLADES[i]);
+        }
     }
 
     private void configurarRenderers() {
         DefaultTableCellRenderer centre = new DefaultTableCellRenderer();
         centre.setHorizontalAlignment(SwingConstants.CENTER);
 
-        taula.getColumnModel().getColumn(0).setCellRenderer(estatComanda);
-        taula.getColumnModel().getColumn(2).setCellRenderer(prioritatComanda);
-        taula.getColumnModel().getColumn(5).setCellRenderer(renderPreu);
-        taula.getColumnModel().getColumn(6).setCellRenderer(renderPreu);
-        taula.getColumnModel().getColumn(7).setCellRenderer(renderPreu);
-        taula.getColumnModel().getColumn(9).setCellRenderer(centre);
-        taula.getColumnModel().getColumn(10).setCellRenderer(centre);
-        taula.getColumnModel().getColumn(11).setCellRenderer(centre);
-        taula.getColumnModel().getColumn(12).setCellRenderer(centre);
-        taula.getColumnModel().getColumn(13).setCellRenderer(estatComanda);
+        aplicarRenderer(renderPreu, 5, 6, 7);
+        aplicarRenderer(estatComanda, 0, 13);
+        aplicarRenderer(centre, 9, 10, 11, 12);
+        aplicarRenderer(prioritatComanda, 2);
+    }
+
+    private void aplicarRenderer(TableCellRenderer renderer, int... columnes) {
+        for (int columna : columnes) {
+            taula.getColumnModel().getColumn(columna).setCellRenderer(renderer);
+        }
     }
 }

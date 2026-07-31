@@ -1,9 +1,9 @@
 package com.projecte.gui.tema;
 
+import com.projecte.gui.tema.apis.ColorsUI;
+
 import javax.swing.*;
 import java.awt.*;
-
-import static com.formdev.flatlaf.util.HiDPIUtils.repaint;
 
 public class PlaceHolderPasswordField extends JPasswordField {
     private String placeHolder;
@@ -30,10 +30,7 @@ public class PlaceHolderPasswordField extends JPasswordField {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-        if (placeHolder == null
-                || placeHolder.isEmpty()
-                || getPassword().length > 0
-                || isFocusOwner()) {
+        if (!mostrarPlaceHolder()) {
             return;
         }
 
@@ -50,5 +47,12 @@ public class PlaceHolderPasswordField extends JPasswordField {
         g2.drawString(placeHolder, insets.left + 2, y);
 
         g2.dispose();
+    }
+
+    private boolean mostrarPlaceHolder() {
+        return placeHolder != null
+                && !placeHolder.isEmpty()
+                && getPassword().length == 0
+                && !isFocusOwner();
     }
 }

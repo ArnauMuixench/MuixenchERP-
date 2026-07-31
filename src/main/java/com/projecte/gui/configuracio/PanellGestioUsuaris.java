@@ -3,8 +3,8 @@ package com.projecte.gui.configuracio;
 import com.projecte.classes.Usuari;
 import com.projecte.gui.models.TaulaUsuaris;
 
-import com.projecte.gui.tema.ColorsUI;
-import com.projecte.gui.tema.TemaUI;
+import com.projecte.gui.tema.apis.ColorsUI;
+import com.projecte.gui.tema.apis.TemaUI;
 import lombok.Getter;
 
 import javax.swing.*;
@@ -17,7 +17,6 @@ public class PanellGestioUsuaris extends JPanel {
     private JLabel titol;
     private JTable taula;
     private TaulaUsuaris model;
-    private List<Usuari> dades;
 
     public PanellGestioUsuaris() {
         inicialitzarComponents();
@@ -26,8 +25,7 @@ public class PanellGestioUsuaris extends JPanel {
     }
 
     private void inicialitzarComponents() {
-        dades = new ArrayList<>();
-        model = new TaulaUsuaris(dades);
+        model = new TaulaUsuaris(new ArrayList<>());
         taula = new JTable(model);
 
         titol = new JLabel("Usuaris registrats");
@@ -63,10 +61,11 @@ public class PanellGestioUsuaris extends JPanel {
     }
 
     private void configurarColumnes() {
-        taula.getColumnModel().getColumn(0).setPreferredWidth(50);
-        taula.getColumnModel().getColumn(1).setPreferredWidth(180);
-        taula.getColumnModel().getColumn(2).setPreferredWidth(180);
-        taula.getColumnModel().getColumn(3).setPreferredWidth(120);
+        int[] amplades = {50, 180, 180, 120};
+
+        for (int i = 0; i < amplades.length; i++) {
+            taula.getColumnModel().getColumn(i).setPreferredWidth(amplades[i]);
+        }
     }
 
     public void carregarUsuaris(List<Usuari> usuaris) {
@@ -76,13 +75,7 @@ public class PanellGestioUsuaris extends JPanel {
     public Usuari getUsuariSeleccionat() {
         int fila = taula.getSelectedRow();
 
-        if (fila == -1) {
-            return null;
-        }
-
-        int filaModel = taula.convertRowIndexToModel(fila);
-
-        return model.getAt(filaModel);
+        return fila == -1 ? null : model.getUsuariAt(taula.convertRowIndexToModel(fila));
     }
 
     public void netejarSeleccio() {

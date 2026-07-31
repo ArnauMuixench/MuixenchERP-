@@ -1,9 +1,11 @@
 package com.projecte.classes.enums.cli;
 
-import com.projecte.gui.tema.ColorsUI;
+import com.projecte.gui.tema.apis.ColorsUI;
+import lombok.Getter;
 
 import java.awt.*;
 
+@Getter
 public enum EstatComanda {
     PENDENT("Pendent", ColorsUI.PENDENT, ColorsUI.TEXT_FOSC),
     ENTREGADA("Entregada", ColorsUI.ENTREGADA, ColorsUI.TEXT_CLAR),
@@ -19,18 +21,6 @@ public enum EstatComanda {
         this.colorLletra = colorLletra;
     }
 
-    public String getDescripcio() {
-        return descripcio;
-    }
-
-    public Color getColorFons() {
-        return colorFons;
-    }
-
-    public Color getColorLletra() {
-        return colorLletra;
-    }
-
     public boolean estaFinalitzada() {
         return this == ENTREGADA || this == CANCELADA;
     }
@@ -41,6 +31,6 @@ public enum EstatComanda {
 
     @Override
     public String toString() {
-        return descripcio;
+        return getDescripcio();
     }
 }

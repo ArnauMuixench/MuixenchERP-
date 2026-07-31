@@ -1,34 +1,27 @@
 package com.projecte.classes.enums.cli;
 
+import lombok.Getter;
+
 import java.math.BigDecimal;
 
+@Getter
 public enum Divisa {
-    EURO("€", new BigDecimal("1.00")),
-    USD("$", new BigDecimal("1.14")),
-    MXN("$MX", new BigDecimal("20.04"));
+    EURO("Euro","€", BigDecimal.ONE),
+    USD("Dòlar estatunidenc","$", new BigDecimal("1.17")),
+    MXN("Pes mexicà","$MX", new BigDecimal("21.85"));
 
+    private final String nomMoneda;
     private final String simbol;
-    private final BigDecimal taxaEuro;
+    private final BigDecimal taxaCanviEuro;
 
-    Divisa(String simbol, BigDecimal taxaEuro) {
+    Divisa(String nomMoneda, String simbol, BigDecimal taxaEuro) {
+        this.nomMoneda = nomMoneda;
         this.simbol = simbol;
-        this.taxaEuro = taxaEuro;
-    }
-
-    public BigDecimal getTaxaEuro() {
-        return taxaEuro;
-    }
-
-    public String simbol() {
-        return simbol;
+        this.taxaCanviEuro = taxaEuro;
     }
 
     @Override
     public String toString() {
-        return switch (this) {
-            case EURO -> "Euro";
-            case USD -> "Dòlar estatunidenc";
-            case MXN -> "Pes mexicà";
-        };
+        return getNomMoneda();
     }
 }

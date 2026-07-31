@@ -1,10 +1,10 @@
 package com.projecte.gui.configuracio;
 
 import com.projecte.classes.Usuari;
-import com.projecte.configuracio.daos.servei.ServeiSessioUsuari;
-import com.projecte.configuracio.daos.servei.ServeiUsuari;
-import com.projecte.gui.tema.Botons;
-import com.projecte.gui.tema.TemaUI;
+import com.projecte.configuracio.dialogs.Dialogs;
+import com.projecte.configuracio.servei.ServeiUsuari;
+import com.projecte.gui.tema.apis.Botons;
+import com.projecte.gui.tema.apis.TemaUI;
 
 import javax.swing.*;
 import java.awt.*;
@@ -22,10 +22,10 @@ public class GestioUsuarisDialog extends JDialog {
     private JButton botoActualitzar;
     private JButton botoTancar;
 
-    public GestioUsuarisDialog(JFrame pare) {
+    public GestioUsuarisDialog(JFrame pare, ServeiUsuari serveiUsuari) {
         super(pare, "Gestió d'usuaris", true);
 
-        serveiUsuari = new ServeiUsuari();
+        this.serveiUsuari = serveiUsuari;
         panellGestio = new PanellGestioUsuaris();
 
         inicialitzarComponents();
@@ -38,13 +38,20 @@ public class GestioUsuarisDialog extends JDialog {
     }
 
     private void inicialitzarComponents() {
+        inicialitzarEtiquetes();
+        inicialitzarBotons();
+    }
+
+    private void inicialitzarEtiquetes() {
         titol = new JLabel("Gestió d'usuaris");
         titol.setHorizontalAlignment(SwingConstants.CENTER);
         titol.setFont(new Font("SansSerif", Font.BOLD, 22));
         TemaUI.aplicarEtiqueta(titol);
+    }
 
+    private void inicialitzarBotons() {
         botoAdmin = Botons.botoExit("Convertir a Admin", "admin.png");
-        botoUsuari = Botons.botoSecundari("Convertir a Usuari", "usuaris.png");
+        botoUsuari = Botons.botoSecundari("Convertir a Usuari", "usuari.png");
         botoEliminar = Botons.botoPerillos("Eliminar", "eliminar.png");
         botoActualitzar = Botons.botoPrimari("Actualitzar", "actualitzar.png");
         botoTancar = Botons.botoSecundari("Tancar", "tancarSessio.png");
@@ -63,18 +70,24 @@ public class GestioUsuarisDialog extends JDialog {
 
         add(titol, BorderLayout.NORTH);
         add(panellGestio, BorderLayout.CENTER);
+        add(crearPanellBotons(), BorderLayout.SOUTH);
+    }
 
-        JPanel panellBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
-        panellBotons.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        TemaUI.aplicarPanell(panellBotons);
+    private JPanel crearPanellBotons() {
+        JPanel panell = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
 
-        panellBotons.add(botoAdmin);
-        panellBotons.add(botoUsuari);
-        panellBotons.add(botoEliminar);
-        panellBotons.add(Box.createHorizontalStrut(20));
-        panellBotons.add(botoActualitzar);
-        panellBotons.add(botoTancar);
-        add(panellBotons, BorderLayout.SOUTH);
+        panell.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+
+        TemaUI.aplicarPanell(panell);
+
+        panell.add(botoAdmin);
+        panell.add(botoUsuari);
+        panell.add(botoEliminar);
+        panell.add(Box.createHorizontalStrut(20));
+        panell.add(botoActualitzar);
+        panell.add(botoTancar);
+
+        return panell;
     }
 
     private void configurarEvents() {
@@ -92,16 +105,15 @@ public class GestioUsuarisDialog extends JDialog {
             List<Usuari> usuaris = serveiUsuari.obtenirTots();
             panellGestio.carregarUsuaris(usuaris);
         } catch (Exception ex) {
-            mostrarError(ex);
+            Dialogs.error(this, ex);
         }
     }
 
     private void convertirAAdmin() {
         try {
-            Usuari usuari = panellGestio.getUsuariSeleccionat();
+            Usuari usuari = obtenirUsuariSeleccionatObligatori();
 
             if (usuari == null) {
-                mostrarMissatge("Has de seleccionar un usuari");
                 return;
             }
 
@@ -110,20 +122,19 @@ public class GestioUsuarisDialog extends JDialog {
             }
 
             serveiUsuari.ferAdmin(usuari);
-            JOptionPane.showMessageDialog(this, "L'usuari ara és administrador");
-            carregarUsuaris();
-            panellGestio.netejarSeleccio();
+            mostrarMissatge("L'usuari ara és administrador");
+
+            actualitzarVista();
         } catch (Exception ex) {
-            mostrarError(ex);
+            Dialogs.error(this, ex);
         }
     }
 
     private void convertirAUsuari() {
         try {
-            Usuari usuari = panellGestio.getUsuariSeleccionat();
+            Usuari usuari = obtenirUsuariSeleccionatObligatori();
 
             if (usuari == null) {
-                mostrarMissatge("Has de seleccionar un usuari");
                 return;
             }
 
@@ -133,19 +144,18 @@ public class GestioUsuarisDialog extends JDialog {
 
             serveiUsuari.ferUsuari(usuari);
             mostrarMissatge("L'usuari ja no és administrador");
-            carregarUsuaris();
-            panellGestio.netejarSeleccio();
+
+            actualitzarVista();
         } catch (Exception ex) {
-            mostrarError(ex);
+            Dialogs.error(this, ex);
         }
     }
 
     private void eliminarUsuari() {
         try {
-            Usuari usuari = panellGestio.getUsuariSeleccionat();
+            Usuari usuari = obtenirUsuariSeleccionatObligatori();
 
             if (usuari == null) {
-                JOptionPane.showMessageDialog(this, "Selecciona un usuari");
                 return;
             }
 
@@ -154,13 +164,28 @@ public class GestioUsuarisDialog extends JDialog {
             }
 
             serveiUsuari.eliminar(usuari);
-            carregarUsuaris();
-            panellGestio.netejarSeleccio();
+            actualitzarVista();
 
-            JOptionPane.showMessageDialog(this, "Usuari eliminat correctament");
+            mostrarMissatge("L'usuari ara està eliminat");
         } catch (Exception ex) {
-            mostrarError(ex);
+            Dialogs.error(this, ex);
         }
+    }
+
+    private Usuari obtenirUsuariSeleccionatObligatori() {
+        Usuari usuari = panellGestio.getUsuariSeleccionat();
+
+        if (usuari == null) {
+            mostrarMissatge("Has de seleccionar un usuari");
+            return null;
+        }
+
+        return usuari;
+    }
+
+    private void actualitzarVista() {
+        carregarUsuaris();
+        panellGestio.netejarSeleccio();
     }
 
     private boolean confirmar(String missatge) {
@@ -171,7 +196,4 @@ public class GestioUsuarisDialog extends JDialog {
         JOptionPane.showMessageDialog(this, missatge, "Informació", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void mostrarError(Exception ex) {
-        JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-    }
 }

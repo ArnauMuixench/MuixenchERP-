@@ -1,10 +1,10 @@
 package com.projecte.gui.recordatoris;
 
 import com.projecte.classes.recordatoris.Recordatori;
-import com.projecte.configuracio.daos.servei.ServeiRecordatoris;
+import com.projecte.configuracio.servei.ServeiRecordatoris;
 import com.projecte.gui.models.TaulaRecordatoris;
 import com.projecte.gui.render.RendererRecordatoris;
-import com.projecte.gui.tema.*;
+import com.projecte.gui.tema.apis.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -20,14 +20,14 @@ public class DialogRecordatoris extends JDialog {
 
     private JButton botoTancar;
 
-    public DialogRecordatoris(Frame propietari) {
+    public DialogRecordatoris(Frame propietari, ServeiRecordatoris serveiRecordatoris) {
         super(propietari, "Recordatoris", true);
 
         etiquetaInfo = new JLabel();
         TemaUI.aplicarEtiqueta(etiquetaInfo);
         etiquetaInfo.setHorizontalAlignment(SwingConstants.CENTER);
 
-        serveiRecordatoris = new ServeiRecordatoris();
+        this.serveiRecordatoris = serveiRecordatoris;
 
         inicialitzarComponents();
         configurarTaula();
@@ -69,9 +69,9 @@ public class DialogRecordatoris extends JDialog {
         panellNord.add(titol, BorderLayout.NORTH);
         panellNord.add(etiquetaInfo, BorderLayout.SOUTH);
 
-        JScrollPane scroll = new JScrollPane(taula);
+        JScrollPane scroll = Taules.scroll(taula);
 
-        JPanel panellSud = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel panellSud = Panells.botonsFlow(FlowLayout.RIGHT, botoTancar);
         panellSud.add(botoTancar);
 
         ((JComponent) getContentPane()).setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));

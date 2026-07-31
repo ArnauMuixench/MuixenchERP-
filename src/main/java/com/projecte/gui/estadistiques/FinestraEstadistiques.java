@@ -1,7 +1,9 @@
 package com.projecte.gui.estadistiques;
 
-import com.projecte.gui.estadistiques.PanellEstadistiques;
-import com.projecte.gui.tema.TemaUI;
+import com.projecte.configuracio.servei.ServeiEstadistiques;
+import com.projecte.gui.tema.apis.Panells;
+import com.projecte.gui.tema.apis.Taules;
+import com.projecte.gui.tema.apis.TemaUI;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
@@ -12,20 +14,28 @@ import java.awt.event.WindowEvent;
 public class FinestraEstadistiques extends JFrame {
     private PanellEstadistiques estadistiques;
 
-    public FinestraEstadistiques() {
+    //private final ServeiBenefici serveiBenefici;
+    private final ServeiEstadistiques serveiEstadistiques;
+    private final Navegador navegador;
+
+    public FinestraEstadistiques(ServeiEstadistiques serveiEstadistiques, Navegador navegador) {
+        this.serveiEstadistiques = serveiEstadistiques;
+        this.navegador = navegador;
+
+        //this.serveiBenefici = serveiBenefici;
+
+
         inicialitzarComponents();
         configurarFinestra();
         configurarLayout();
 
-        Navegador.registrarEstadistiques(this);
+        navegador.registrarEstadistiques(this);
 
         TemaUI.aplicarFrame(this);
-
-        setVisible(true);
     }
 
     private void inicialitzarComponents() {
-        estadistiques = new PanellEstadistiques();
+        estadistiques = new PanellEstadistiques(serveiEstadistiques);
     }
 
     private void configurarFinestra() {
@@ -48,35 +58,23 @@ public class FinestraEstadistiques extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent ev) {
-                Navegador.registrarEstadistiques(null);
+                navegador.registrarEstadistiques(null);
             }
         });
 
-        setVisible(true);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
+        setVisible(true);
     }
 
     private void configurarLayout() {
         setLayout(new BorderLayout());
 
-        JLabel titol = new JLabel("Panell d'estadístiques");
-        titol.setHorizontalAlignment(SwingConstants.CENTER);
-        titol.setFont(new Font("SansSerif", Font.BOLD, 24));
-        titol.setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 10));
+        JPanel panellNord = Panells.capsalera(TemaUI.crearTitol("Estadístiques del negoci"), Box.createVerticalStrut(8), TemaUI.crearSubtitol("Resum de l'activitat del negoci"));
 
-        JLabel subtitol = new JLabel("Resum de l'activitat del negoci");
-        subtitol.setHorizontalAlignment(SwingConstants.CENTER);
-        subtitol.setForeground(Color.GRAY);
+        JScrollPane scroll = Taules.scroll(estadistiques, 16);
 
-        JPanel panellNord = new JPanel(new BorderLayout());
-        TemaUI.aplicarPanell(panellNord);
-        panellNord.setBorder(BorderFactory.createEmptyBorder(20, 20, 15, 20));
-
-        panellNord.add(titol, BorderLayout.NORTH);
-        panellNord.add(subtitol, BorderLayout.SOUTH);
         add(panellNord, BorderLayout.NORTH);
-
-        add(estadistiques, BorderLayout.CENTER);
+        add(scroll, BorderLayout.CENTER);
     }
 
     public void refrescar() {

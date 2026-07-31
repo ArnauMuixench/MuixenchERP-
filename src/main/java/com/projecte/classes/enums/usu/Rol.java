@@ -1,12 +1,17 @@
 package com.projecte.classes.enums.usu;
 
-public enum Rol {
-    ADMINISTRADOR(true),
-    USUARI(false);
+import lombok.Getter;
 
+@Getter
+public enum Rol {
+    ADMINISTRADOR("Administrador", true),
+    USUARI("Usuari", false);
+
+    private final String nomRol;
     private final boolean administrador;
 
-    Rol(boolean administrador) {
+    Rol(String nomRol, boolean administrador) {
+        this.nomRol = nomRol;
         this.administrador = administrador;
     }
 
@@ -16,9 +21,6 @@ public enum Rol {
 
     @Override
     public String toString() {
-        return switch (this) {
-            case ADMINISTRADOR -> "Administrador";
-            case USUARI -> "Usuari";
-        };
+        return getNomRol();
     }
 }

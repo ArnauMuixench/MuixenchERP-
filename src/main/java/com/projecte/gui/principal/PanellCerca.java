@@ -5,36 +5,40 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
-import com.projecte.gui.tema.Botons;
+import com.projecte.gui.tema.apis.Botons;
 import com.projecte.gui.tema.PlaceHolderTextField;
+import com.projecte.gui.tema.apis.Panells;
+import com.projecte.gui.tema.apis.TemaUI;
 import lombok.Getter;
 
 @Getter
 public class PanellCerca extends JPanel{
-    private final PlaceHolderTextField textCerca;
-    private final JButton botoCerca;
-    private final JButton botoMostrarTots;
+    private PlaceHolderTextField textCerca;
+    private JButton botoCerca;
+    private JButton botoMostrarTots;
 
     public PanellCerca() {
-        setLayout(new BorderLayout(10, 0));
-        setBorder(new EmptyBorder(12, 12, 12, 12));
+        inicialitzarComponents();
+        configurarLayout();
+    }
 
-        JLabel barraCerca = new JLabel("Cerca:");
-
+    private void inicialitzarComponents() {
         textCerca = new PlaceHolderTextField(30, "Cerca per paràmetres específics...");
         botoCerca = Botons.botoPrimari("Cercar", "cercar.png");
         botoMostrarTots = Botons.botoSecundari("Mostrar tots", "mostrar.png");
 
-        JPanel panellBotons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        panellBotons.add(botoCerca);
-        panellBotons.add(botoMostrarTots);
+        textCerca.addActionListener(e -> botoCerca.doClick());
+    }
+
+    private void configurarLayout() {
+        setLayout(new BorderLayout(10, 0));
+        setBorder(new EmptyBorder(12, 12, 12, 12));
 
         textCerca.setPreferredSize(new Dimension(300, 34));
-        textCerca.addActionListener(e -> botoCerca.doClick());
 
-        add(barraCerca, BorderLayout.WEST);
+        add(TemaUI.crearEtiqueta("Cerca:"), BorderLayout.WEST);
         add(textCerca, BorderLayout.CENTER);
-        add(panellBotons, BorderLayout.EAST);
+        add(Panells.botonsFlow(botoCerca, botoMostrarTots), BorderLayout.EAST);
     }
 
     public String obtenirTextCerca() {

@@ -1,12 +1,13 @@
 package com.projecte.gui.principal;
 
 import com.projecte.classes.Client;
-import com.projecte.configuracio.daos.servei.ServeiClient;
-import com.projecte.configuracio.daos.servei.ServeiRecordatoris;
-import com.projecte.configuracio.daos.servei.ServeiSessioUsuari;
+import com.projecte.configuracio.dialogs.Dialogs;
+import com.projecte.configuracio.servei.ServeiClient;
+import com.projecte.configuracio.servei.ServeiRecordatoris;
+import com.projecte.configuracio.servei.ServeiSessioUsuari;
 import com.projecte.gui.recordatoris.DialogRecordatoris;
-import com.projecte.gui.tema.Botons;
-import com.projecte.gui.tema.TemaUI;
+import com.projecte.gui.tema.apis.Botons;
+import com.projecte.gui.tema.apis.TemaUI;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
@@ -17,10 +18,12 @@ import java.util.List;
 
 public class FinestraPrincipal extends JFrame {
     private final ServeiClient serveiClient;
+    private final ServeiRecordatoris serveiRecordatoris;
     private final PanellCerca panellCerca;
     private final PanellTaulaClients panellTaulaClients;
     private final PanellFormulariClient panellFormulariClient;
-    private final ServeiRecordatoris serveiRecordatoris;
+    private final Navegador navegador;
+    private final ServeiSessioUsuari serveiSessioUsuari;
 
     //Implementar ServeiBenefici a futur
     //private final ServeiBenefici serveiBenefici;
@@ -37,13 +40,15 @@ public class FinestraPrincipal extends JFrame {
 
     private JToolBar barraEines;
 
-    public FinestraPrincipal() {
-        serveiClient = new ServeiClient();
-        panellCerca = new PanellCerca();
-        panellTaulaClients = new PanellTaulaClients();
-        panellFormulariClient = new PanellFormulariClient();
-        serveiRecordatoris = new ServeiRecordatoris();
-        //serveiBenefici = new ServeiBenefici();
+    public FinestraPrincipal(ServeiClient serveiClient, ServeiRecordatoris serveiRecordatoris, ServeiSessioUsuari serveiSessioUsuari, PanellFormulariClient panellFormulariClient, PanellTaulaClients panellTaulaClients, PanellCerca panellCerca, Navegador navegador) {
+        this.serveiClient = serveiClient;
+        this.serveiRecordatoris = serveiRecordatoris;
+        this.panellFormulariClient = panellFormulariClient;
+        this.panellTaulaClients = panellTaulaClients;
+        this.panellCerca = panellCerca;
+        //this.serveiBenefici = serveiBenefici;
+        this.serveiSessioUsuari = serveiSessioUsuari;
+        this.navegador = navegador;
 
         inicialitzarComponents();
         configurarFinestra();
@@ -58,7 +63,7 @@ public class FinestraPrincipal extends JFrame {
 
         comprovarRecordatoris();
 
-        Navegador.registrarPrincipal(this);
+        navegador.registrarPrincipal(this);
 
         getRootPane().setDefaultButton(botoDesar);
 
@@ -66,17 +71,21 @@ public class FinestraPrincipal extends JFrame {
     }
 
     private void inicialitzarComponents() {
+        inicialitzarBotons();
+    }
+
+    private void inicialitzarBotons() {
         botoNou = Botons.botoPrimari("Nou", "nou.png");
         botoDesar = Botons.botoPrimari("Desar", "desar.png");
         botoModificar = Botons.botoSecundari("Modificar", "modificar.png");
         botoEliminar = Botons.botoPerillos("Eliminar", "eliminar.png");
-        botoTancarSessio = Botons.botoPerillos("Tancar sessió", "tancarSessio.png");
+        botoTancarSessio = Botons.botoPerillos("Tancar la sessió", "tancarSessio.png");
         botoEstadistiques = Botons.botoSecundari("Estadístiques", "estadistiques.png");
         botoConfiguracio = Botons.botoSecundari("Configuració", "configuracio.png");
     }
 
     private void configurarFinestra() {
-        setTitle("MUIXENCH ERP - " + ServeiSessioUsuari.obtenirUsuariActual().getNomUsuari());
+        setTitle("MUIXENCH ERP - " + serveiSessioUsuari.obtenirUsuariActual().getNomUsuari());
 
         setSize(1400, 800);
         setLocationRelativeTo(null);
@@ -88,17 +97,26 @@ public class FinestraPrincipal extends JFrame {
     private void configurarLayout() {
         setLayout(new BorderLayout());
 
+        add(crearPanellNord(), BorderLayout.NORTH);
+        add(crearPanellDividit(), BorderLayout.CENTER);
+    }
+
+    private JSplitPane crearPanellDividit() {
         JSplitPane dividit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, panellTaulaClients, panellFormulariClient);
 
         dividit.setDividerLocation(850);
         dividit.setResizeWeight(0.60);
 
-        JPanel panellNord = new JPanel(new BorderLayout());
-        panellNord.add(barraEines, BorderLayout.NORTH);
-        panellNord.add(panellCerca, BorderLayout.SOUTH);
+        return dividit;
+    }
 
-        add(panellNord, BorderLayout.NORTH);
-        add(dividit, BorderLayout.CENTER);
+    private JPanel crearPanellNord() {
+        JPanel panell = new JPanel(new BorderLayout());
+
+        panell.add(barraEines, BorderLayout.NORTH);
+        panell.add(panellCerca, BorderLayout.SOUTH);
+
+        return panell;
     }
 
     private void configurarEvents() {
@@ -113,12 +131,16 @@ public class FinestraPrincipal extends JFrame {
         botoModificar.addActionListener(e -> modificarClient());
         botoEliminar.addActionListener(e -> eliminarClient());
 
-        botoEstadistiques.addActionListener(e -> obrirEstadistiques());
+        botoEstadistiques.addActionListener(e -> navegador.obrirFinestraEstadistiques());
 
-        botoConfiguracio.addActionListener(e -> obrirConfiguracio());
+        botoConfiguracio.addActionListener(e -> navegador.obrirConfiguracio());
 
         botoTancarSessio.addActionListener(e -> tancarSessio());
 
+        configurarSeleccioTaula();
+    }
+
+    private void configurarSeleccioTaula() {
         panellTaulaClients.getTaula().getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) {
                 return;
@@ -167,29 +189,24 @@ public class FinestraPrincipal extends JFrame {
     }
 
     private void carregarClients() {
-        try {
+        executar(() -> {
             List<Client> clients = serveiClient.obtenirTots();
-
             panellTaulaClients.carregarClients(clients);
-        } catch (Exception ex) {
-            mostrarError(ex);
-        }
+        });
     }
 
     private void cercarClients() {
-        try {
+        executar(() -> {
             String text = panellCerca.obtenirTextCerca();
 
             List<Client> clients = serveiClient.cercar(text);
 
             panellTaulaClients.carregarClients(clients);
-        } catch (Exception ex) {
-            mostrarError(ex);
-        }
+        });
     }
 
     private void desarClient() {
-        try {
+        executar(() -> {
             Client client = panellFormulariClient.obtenirClient();
 
             serveiClient.desar(client);
@@ -197,94 +214,68 @@ public class FinestraPrincipal extends JFrame {
             //Funcionalitat a implementar en el futur
             //serveiBenefici.actualitzar(client);
 
-            refrescarVista();
-            netejarFormulari();
+            finalitzarOperacio();
 
-            mostrarMissatge("Comanda desada correctament");
-        } catch (Exception ex) {
-            mostrarError(ex);
-        }
+            Dialogs.info(this, "Comanda desada correctament");
+        });
     }
 
     private void modificarClient() {
-        try {
-            if (!panellTaulaClients.hiHaSeleccio()) {
-                mostrarMissatge("Selecciona una comanda");
-                return;
-            }
-
+        executar(() -> {
             Client client = panellFormulariClient.obtenirClient();
-
             serveiClient.modificar(client);
 
-            refrescarVista();
-            netejarFormulari();
+            finalitzarOperacio();
 
-            mostrarMissatge("La comanda s'ha modificat correctament");
-        } catch (Exception ex) {
-            mostrarError(ex);
-        }
+            Dialogs.info(this, "La comanda s'ha modificat correctament");
+        });
     }
 
     private void eliminarClient() {
-        try {
+        executar(() -> {
             Client client = panellTaulaClients.getClientSeleccionat();
 
             if (client == null) {
-                mostrarMissatge("Selecciona una comanda");
+                Dialogs.info(this, "Selecciona una comanda");
                 return;
             }
 
-            if (!confirmar("Segur que vols eliminar aquesta comanda?")) {
+            if (!Dialogs.confirmar(this, "Segur que vols eliminar aquesta comanda?")) {
                 return;
             }
 
             serveiClient.eliminar(client);
 
-            refrescarVista();
-            netejarFormulari();
-        } catch (Exception ex) {
-            mostrarError(ex);
-        }
-    }
-
-    private void obrirEstadistiques() {
-        Navegador.obrirFinestraEstadistiques();
-    }
-
-    private void obrirConfiguracio() {
-        Navegador.obrirConfiguracio();
+            finalitzarOperacio();
+        });
     }
 
     private void tancarSessio() {
-        if (!confirmar("Segur que vols tancar la teva sessió?")) {
+        if (!Dialogs.confirmar(this, "Segur que vols tancar la teva sessió?")) {
             return;
         }
 
-        ServeiSessioUsuari.tancarSessio();
+        serveiSessioUsuari.tancarSessio();
 
-        Navegador.tancarSessio();
+        navegador.tancarSessio();
     }
 
     private void comprovarRecordatoris() {
         if (serveiRecordatoris.hiHaRecordatoris()) {
-            new DialogRecordatoris(this);
+            new DialogRecordatoris(this, serveiRecordatoris);
         }
-
-        new DialogRecordatoris(this);
     }
 
-    private void mostrarMissatge(String missatge) {
-        JOptionPane.showMessageDialog(this, missatge, "Informació", JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    private boolean confirmar(String missatge) {
-        return JOptionPane.showConfirmDialog(this, missatge, "Confirmació", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
-    }
-
-    private void refrescarVista() {
+    private void actualitzarVista() {
         carregarClients();
         comprovarRecordatoris();
+
+        panellTaulaClients.netejarSeleccio();
+    }
+
+    private void finalitzarOperacio() {
+        actualitzarVista();
+        netejarFormulari();
     }
 
     private void netejarFormulari() {
@@ -311,13 +302,11 @@ public class FinestraPrincipal extends JFrame {
         };
     }
 
-    private void mostrarError(Exception ex) {
-        String missatge = ex.getMessage();
-
-        if (missatge == null || missatge.isBlank()) {
-            missatge = "S'ha produït un error inesperat.";
+    private void executar(Runnable runnable) {
+        try {
+            runnable.run();
+        } catch (Exception ex) {
+            Dialogs.error(this, ex);
         }
-
-        JOptionPane.showMessageDialog(this, missatge, "Error: ", JOptionPane.ERROR_MESSAGE);
     }
 }

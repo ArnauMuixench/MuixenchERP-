@@ -1,6 +1,6 @@
 package com.projecte.gui.estadistiques;
 
-import com.projecte.gui.tema.ColorsUI;
+import com.projecte.gui.tema.apis.ColorsUI;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;

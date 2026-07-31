@@ -2,7 +2,7 @@ package com.projecte.gui.render;
 
 import com.projecte.classes.Client;
 import com.projecte.gui.models.TaulaClients;
-import com.projecte.gui.tema.ColorsUI;
+import com.projecte.gui.tema.apis.ColorsUI;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -13,8 +13,8 @@ import java.time.temporal.ChronoUnit;
 public class RendererPrioritatComanda extends DefaultTableCellRenderer {
     private final TaulaClients model;
 
-    public RendererPrioritatComanda(TaulaClients taula) {
-        this.model = taula;
+    public RendererPrioritatComanda(TaulaClients model) {
+        this.model = model;
         setOpaque(true);
     }
 
@@ -37,9 +37,7 @@ public class RendererPrioritatComanda extends DefaultTableCellRenderer {
         int filaModel = table.convertRowIndexToModel(row);
         Client client = model.getClientAt(filaModel);
 
-        Color color = obtenirColor(client);
-
-        setBackground(color);
+        setBackground(obtenirColor(client));
         setForeground(ColorsUI.TEXT_CLAR);
 
         return this;
@@ -59,6 +57,8 @@ public class RendererPrioritatComanda extends DefaultTableCellRenderer {
         LocalDate avui = LocalDate.now();
 
         long dies = ChronoUnit.DAYS.between(avui, client.getDataEntregaPrevista());
+
+        Color color;
 
         if (dies < 0) {
             return ColorsUI.ENTREGA_ENDARRERIDA;

@@ -23,20 +23,20 @@ public class TaulaClients extends AbstractTableModel{
     private static final int COL_ENTREGA = 12;
     private static final int COL_ESTAT = 13;
 
-    private final String[] columnes = {
+    private final String[] COLUMNES = {
             "ID", "Nom client", "Plataforma", "Servei", "País",
             "Preu (€)", "Preu (US$)", "Preu (MX$)", "Hores",
             "Total hores", "Rebuda", "Prevista", "Entrega", "Estat"
     };
 
+    public TaulaClients(List<Client> dades) {
+        this.dades = dades;
+    }
+
     public void actualitzar(List<Client> clients) {
         dades.clear();
         dades.addAll(clients);
         fireTableDataChanged();
-    }
-
-    public TaulaClients(List<Client> dades) {
-        this.dades = dades;
     }
 
     @Override
@@ -46,14 +46,15 @@ public class TaulaClients extends AbstractTableModel{
 
     @Override
     public int getColumnCount() {
-        return columnes.length;
+        return COLUMNES.length;
     }
 
     @Override
     public String getColumnName(int column) {
-        return columnes[column];
+        return COLUMNES[column];
     }
 
+    @Override
     public Class<?> getColumnClass(int columnIndex) {
         return switch (columnIndex) {
             case COL_ID -> Integer.class;
@@ -66,23 +67,23 @@ public class TaulaClients extends AbstractTableModel{
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
-        Client c = dades.get(rowIndex);
+        Client client = dades.get(rowIndex);
 
         return switch (columnIndex) {
-            case COL_ID -> c.getId();
-            case COL_NOM -> c.getNomClient();
-            case COL_PLATAFORMA -> c.getContacte();
-            case COL_SERVEI -> c.getServeiSolicitat();
-            case COL_PAIS -> c.getPais();
-            case COL_EURO -> c.getPreuEuros();
-            case COL_USD -> c.getPreuUSD();
-            case COL_MXN -> c.getPreuMXN();
-            case COL_HORES -> c.getNumHoresTreballades();
-            case COL_TOTAL_HORES -> c.getPreuTotalHores();
-            case COL_REBUDA -> c.getDataRebuda();
-            case COL_PREVISTA -> c.getDataEntregaPrevista();
-            case COL_ENTREGA -> c.getDataEntregaFinal();
-            case COL_ESTAT -> c.getEstat();
+            case COL_ID -> client.getId();
+            case COL_NOM -> client.getNomClient();
+            case COL_PLATAFORMA -> client.getContacte();
+            case COL_SERVEI -> client.getServeiSolicitat();
+            case COL_PAIS -> client.getPais();
+            case COL_EURO -> client.getPreuEuros();
+            case COL_USD -> client.getPreuUSD();
+            case COL_MXN -> client.getPreuMXN();
+            case COL_HORES -> client.getNumHoresTreballades();
+            case COL_TOTAL_HORES -> client.getPreuTotalHores();
+            case COL_REBUDA -> client.getDataRebuda();
+            case COL_PREVISTA -> client.getDataEntregaPrevista();
+            case COL_ENTREGA -> client.getDataEntregaFinal();
+            case COL_ESTAT -> client.getEstat();
             default -> null;
         };
     }
@@ -97,6 +98,6 @@ public class TaulaClients extends AbstractTableModel{
     }
 
     public List<Client> getClients() {
-        return dades;
+        return List.copyOf(dades);
     }
 }

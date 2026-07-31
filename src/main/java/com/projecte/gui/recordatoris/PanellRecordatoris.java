@@ -1,10 +1,10 @@
 package com.projecte.gui.recordatoris;
 
 import com.projecte.classes.recordatoris.Recordatori;
-import com.projecte.configuracio.daos.servei.ServeiRecordatoris;
+import com.projecte.configuracio.servei.ServeiRecordatoris;
 import com.projecte.gui.models.TaulaRecordatoris;
 import com.projecte.gui.render.RendererRecordatoris;
-import com.projecte.gui.tema.TemaUI;
+import com.projecte.gui.tema.apis.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,8 +18,10 @@ public class PanellRecordatoris extends JPanel {
     private JTable taula;
     private TaulaRecordatoris model;
 
-    public PanellRecordatoris() {
-        serveiRecordatoris = new ServeiRecordatoris();
+    private JButton botoTancar;
+
+    public PanellRecordatoris(ServeiRecordatoris serveiRecordatoris) {
+        this.serveiRecordatoris = serveiRecordatoris;
 
         inicialitzarComponents();
         configurarLayout();
@@ -50,21 +52,29 @@ public class PanellRecordatoris extends JPanel {
 
         taula.getTableHeader().setReorderingAllowed(false);
         taula.getTableHeader().setResizingAllowed(false);
+
+        botoTancar = Botons.botoSecundari("Tancar", "tornar.png");
+        botoTancar.setHorizontalAlignment(SwingConstants.CENTER);
     }
 
     private void configurarLayout() {
         setLayout(new BorderLayout(10, 10));
 
-        JPanel panellNord = new JPanel(new BorderLayout());
-        TemaUI.aplicarPanell(panellNord);
-        panellNord.add(etiquetaInfo, BorderLayout.CENTER);
+        JLabel titol = TemaUI.crearTitol("Recordatoris d'entrega", "recordatori.png", 24);
 
-        JScrollPane scroll = new JScrollPane(taula);
-        TemaUI.aplicarScroll(scroll);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        JPanel panellNord = Panells.borda(etiquetaInfo);
+        panellNord.add(titol, BorderLayout.NORTH);
+        panellNord.add(etiquetaInfo, BorderLayout.SOUTH);
+
+        JScrollPane scroll = Taules.scroll(taula);
+
+        JPanel panellSud = Panells.botonsFlow(FlowLayout.RIGHT, botoTancar);
+
+        TemaUI.aplicarMarge(this, 10);
 
         add(panellNord, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
+        add(panellSud, BorderLayout.SOUTH);
     }
 
     private void carregarRecordatoris() {

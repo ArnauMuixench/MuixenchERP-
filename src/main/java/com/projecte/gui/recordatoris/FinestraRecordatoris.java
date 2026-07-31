@@ -1,6 +1,9 @@
 package com.projecte.gui.recordatoris;
 
-import com.projecte.gui.tema.TemaUI;
+import com.projecte.configuracio.servei.ServeiRecordatoris;
+import com.projecte.gui.tema.apis.Panells;
+import com.projecte.gui.tema.apis.Taules;
+import com.projecte.gui.tema.apis.TemaUI;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
@@ -11,12 +14,18 @@ import java.awt.event.WindowEvent;
 public class FinestraRecordatoris extends JFrame {
     private PanellRecordatoris panellRecordatoris;
 
-    public FinestraRecordatoris() {
+    private final ServeiRecordatoris serveiRecordatoris;
+    private final Navegador navegador;
+
+    public FinestraRecordatoris(ServeiRecordatoris serveiRecordatoris, Navegador navegador) {
+        this.serveiRecordatoris = serveiRecordatoris;
+        this.navegador = navegador;
+
         inicialitzarComponents();
         configurarFinestra();
         configurarLayout();
 
-        Navegador.registrarRecordatoris(this);
+        navegador.registrarRecordatoris(this);
 
         TemaUI.aplicarFrame(this);
 
@@ -24,7 +33,7 @@ public class FinestraRecordatoris extends JFrame {
     }
 
     private void inicialitzarComponents() {
-        panellRecordatoris = new PanellRecordatoris();
+        panellRecordatoris = new PanellRecordatoris(serveiRecordatoris);
     }
 
     private void configurarFinestra() {
@@ -42,7 +51,7 @@ public class FinestraRecordatoris extends JFrame {
             @Override
             public void windowClosed(WindowEvent e) {
 
-                Navegador.registrarRecordatoris(null);
+                navegador.registrarRecordatoris(null);
 
             }
         });
@@ -51,27 +60,9 @@ public class FinestraRecordatoris extends JFrame {
     private void configurarLayout() {
         setLayout(new BorderLayout());
 
-        JLabel titol = new JLabel("Recordatoris d'entrega");
+        JPanel panellNord = Panells.capsalera(TemaUI.crearTitol("Recordatoris d'entrega"), TemaUI.crearSubtitol("Projectes que necessiten la teva atenció"));
 
-        titol.setHorizontalAlignment(SwingConstants.CENTER);
-        titol.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        JLabel subtitol = new JLabel("Projectes que necessiten la teva atenció");
-        subtitol.setHorizontalAlignment(SwingConstants.CENTER);
-        titol.setForeground(Color.GRAY);
-
-        JPanel panellNord = new JPanel(new BorderLayout());
-
-        TemaUI.aplicarPanell(panellNord);
-
-        panellNord.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        panellNord.add(titol, BorderLayout.NORTH);
-        panellNord.add(subtitol, BorderLayout.SOUTH);
-
-        JScrollPane scroll = new JScrollPane(panellRecordatoris);
-
-        TemaUI.aplicarScroll(scroll);
-
+        JScrollPane scroll = Taules.scroll(panellRecordatoris);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
 
         add(panellNord, BorderLayout.NORTH);

@@ -8,6 +8,15 @@ import java.util.List;
 public class TaulaUsuaris extends AbstractTableModel {
     private final List<Usuari> usuaris;
 
+    private static final int COL_ID = 0;
+    private static final int COL_NOM = 1;
+    private static final int COL_CORREU = 2;
+    private static final int COL_ROL = 3;
+    private static final int COL_ESTAT = 4;
+
+    private static final String VALIDAT = "Validat";
+    private static final String NO_VALIDAT = "No validat";
+
     private static final String[] COLUMNES = {
             "ID", "Nom usuari", "Correu electrònic", "Rol", "Estat"
     };
@@ -36,11 +45,11 @@ public class TaulaUsuaris extends AbstractTableModel {
         Usuari usuari = usuaris.get(rowIndex);
 
         return switch (columnIndex) {
-            case 0 -> usuari.getId();
-            case 1 -> usuari.getNomUsuari();
-            case 2 -> usuari.getCorreuElectronic();
-            case 3 -> usuari.getRol();
-            case 4 -> usuari.isValidat() ? "Validat" : "No validat";
+            case COL_ID -> usuari.getId();
+            case COL_NOM -> usuari.getNomUsuari();
+            case COL_CORREU -> usuari.getCorreuElectronic();
+            case COL_ROL -> usuari.getRol();
+            case COL_ESTAT -> usuari.isValidat() ? VALIDAT : NO_VALIDAT;
             default -> null;
         };
     }
@@ -48,7 +57,8 @@ public class TaulaUsuaris extends AbstractTableModel {
     @Override
     public Class<?> getColumnClass(int columna) {
         return switch (columna) {
-            case 0 -> Integer.class;
+            case COL_ID
+                    -> Integer.class;
             default -> String.class;
         };
     }
@@ -66,7 +76,7 @@ public class TaulaUsuaris extends AbstractTableModel {
         fireTableDataChanged();
     }
 
-    public Usuari getAt(int row) {
+    public Usuari getUsuariAt(int row) {
         if (row < 0 || row >= usuaris.size()) {
             return null;
         }

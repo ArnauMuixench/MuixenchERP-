@@ -9,7 +9,13 @@ import java.util.List;
 public class TaulaRecordatoris extends AbstractTableModel {
     private static final String[] COLUMNES = {"Prioritat", "Client", "Data d'entrega", "Dies restants", "Missatge"};
 
-    private List<Recordatori> dades;
+    private static final int COL_PRIORITAT = 0;
+    private static final int COL_CLIENT = 1;
+    private static final int COL_DATA = 2;
+    private static final int COL_DIES = 3;
+    private static final int COL_MISSATGE = 4;
+
+    private final List<Recordatori> dades;
 
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -37,11 +43,11 @@ public class TaulaRecordatoris extends AbstractTableModel {
         Recordatori recordatori = dades.get(fila);
 
         return switch (columna) {
-            case 0 -> recordatori.getPrioritat();
-            case 1 -> recordatori.getClient().getNomClient();
-            case 2 -> recordatori.getDataEntrega().format(FORMAT);
-            case 3-> recordatori.getDiesRestants();
-            case 4 -> recordatori.getMissatge();
+            case COL_PRIORITAT -> recordatori.getPrioritat();
+            case COL_CLIENT -> recordatori.getClient().getNomClient();
+            case COL_DATA -> recordatori.getDataEntrega().format(FORMAT);
+            case COL_DIES -> recordatori.getDiesRestants();
+            case COL_MISSATGE -> recordatori.getMissatge();
             default -> "";
         };
     }
@@ -49,7 +55,7 @@ public class TaulaRecordatoris extends AbstractTableModel {
     @Override
     public Class<?> getColumnClass(int columna) {
         return switch (columna) {
-            case 3 -> Long.class;
+            case COL_DIES -> Long.class;
             default -> Object.class;
         };
     }
@@ -83,11 +89,11 @@ public class TaulaRecordatoris extends AbstractTableModel {
 
     public int ampladaColumna(int columna) {
         return switch (columna) {
-            case 0 -> 90;
-            case 1 -> 220;
-            case 2 -> 120;
-            case 3 -> 90;
-            case 4 -> 420;
+            case COL_PRIORITAT -> 90;
+            case COL_CLIENT -> 220;
+            case COL_DATA -> 120;
+            case COL_DIES -> 90;
+            case COL_MISSATGE -> 420;
             default -> 100;
         };
     }

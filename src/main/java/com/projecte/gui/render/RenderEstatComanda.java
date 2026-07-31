@@ -1,7 +1,7 @@
 package com.projecte.gui.render;
 
 import com.projecte.classes.enums.cli.EstatComanda;
-import com.projecte.gui.tema.ColorsUI;
+import com.projecte.gui.tema.apis.ColorsUI;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -31,34 +31,27 @@ public class RenderEstatComanda extends DefaultTableCellRenderer {
         setBackground(Color.WHITE);
 
         if (valor instanceof EstatComanda estat) {
+            aplicarEstat(estat);
+        }
+        return this;
+    }
 
-            switch (estat) {
+    private void aplicarEstat(EstatComanda estat) {
+        setForeground(ColorsUI.TEXT_CLAR);
 
-                case PENDENT -> {
-                    setBackground(ColorsUI.SECUNDARI);
-                    setForeground(ColorsUI.TEXT_CLAR);
-                    setText("Pendent");
-                }
-
-                case ENTREGADA -> {
-                    setBackground(ColorsUI.EXIT);
-                    setForeground(ColorsUI.TEXT_CLAR);
-                    setText("Entregada");
-                }
-
-                case CANCELADA -> {
-                    setBackground(ColorsUI.PERILLOS);
-                    setForeground(ColorsUI.TEXT_CLAR);
-                    setText("Cancel·lada");
-                }
-
-                default -> {
-                    setBackground(Color.WHITE);
-                    setForeground(ColorsUI.TEXT_FOSC);
-                }
+        switch (estat) {
+            case PENDENT -> {
+                setBackground(ColorsUI.PENDENT);
+                setText("Pendent");
+            }
+            case ENTREGADA -> {
+                setBackground(ColorsUI.ENTREGADA);
+                setText("Entregada");
+            }
+            case CANCELADA -> {
+                setBackground(ColorsUI.CANCELADA);
+                setText("Cancel·lada");
             }
         }
-
-        return this;
     }
 }

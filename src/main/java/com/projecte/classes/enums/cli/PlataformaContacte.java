@@ -1,34 +1,31 @@
 package com.projecte.classes.enums.cli;
 
+import lombok.Getter;
+
 import java.math.BigDecimal;
 
+@Getter
 public enum PlataformaContacte {
-    WALLAPOP(false, BigDecimal.ZERO),
-    FIVERR(false, BigDecimal.ZERO),
-    UPWORK(true, new BigDecimal("0.10"));
+    WALLAPOP("Wallapop", false, BigDecimal.ZERO),
+    FIVERR("Fiverr", false, BigDecimal.ZERO),
+    UPWORK("Upwork", true, new BigDecimal("0.10"));
 
+    private final String nomPlataforma;
     private final boolean treballPerHores;
     private final BigDecimal comissio;
 
-    PlataformaContacte(boolean treballPerHores, BigDecimal comissio) {
+    PlataformaContacte(String nomPlataforma, boolean treballPerHores, BigDecimal comissio) {
+        this.nomPlataforma = nomPlataforma;
         this.treballPerHores = treballPerHores;
         this.comissio = comissio;
     }
 
-    public boolean treballPerHores() {
+    public boolean cobraPerHores() {
         return treballPerHores;
-    }
-
-    public BigDecimal getComissio() {
-        return comissio;
     }
 
     @Override
     public String toString() {
-        return switch (this) {
-            case WALLAPOP -> "Wallapop";
-            case FIVERR -> "Fiverr";
-            case UPWORK -> "UpWork";
-        };
+        return getNomPlataforma();
     }
 }

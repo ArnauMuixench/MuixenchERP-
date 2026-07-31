@@ -1,28 +1,25 @@
 package com.projecte.classes.enums.cli;
 
+import lombok.Getter;
+
 import java.math.BigDecimal;
 
+@Getter
 public enum Pais {
-    ESPANYA(new BigDecimal("0.21")),
-    EUA(BigDecimal.ZERO),
-    MEXIC(new BigDecimal("0.16"));
+    ESPANYA("Espanya",new BigDecimal("0.21")),
+    EUA("Estats Units",BigDecimal.ZERO),
+    MEXIC("Mèxic",new BigDecimal("0.16"));
 
+    private final String nomPais;
     private final BigDecimal iva;
 
-    Pais(BigDecimal iva) {
+    Pais(String nom, BigDecimal iva) {
+        this.nomPais = nom;
         this.iva = iva;
-    }
-
-    public BigDecimal getIva() {
-        return iva;
     }
 
     @Override
     public String toString() {
-        return switch (this) {
-            case ESPANYA -> "Espanya";
-            case EUA -> "Estats Units";
-            case MEXIC -> "Mèxic";
-        };
+        return getNomPais();
     }
 }

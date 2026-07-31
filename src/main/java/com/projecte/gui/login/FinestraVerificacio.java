@@ -1,10 +1,11 @@
 package com.projecte.gui.login;
 
-import com.projecte.configuracio.daos.servei.ServeiUsuari;
-import com.projecte.gui.tema.Botons;
-import com.projecte.gui.tema.Icones;
+import com.projecte.configuracio.servei.ServeiUsuari;
+import com.projecte.gui.tema.apis.Botons;
 import com.projecte.gui.tema.PlaceHolderTextField;
-import com.projecte.gui.tema.TemaUI;
+import com.projecte.gui.tema.apis.GridBagConstraintsUtil;
+import com.projecte.gui.tema.apis.Panells;
+import com.projecte.gui.tema.apis.TemaUI;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
@@ -17,6 +18,7 @@ public class FinestraVerificacio extends JFrame{
 
     private final ServeiUsuari serveiUsuari;
     private final String tokenGenerat;
+    private final Navegador navegador;
 
     private JTextField textTokenGenerat;
     private PlaceHolderTextField textTokenIntroduit;
@@ -24,10 +26,11 @@ public class FinestraVerificacio extends JFrame{
     private JButton botoVerificar;
     private JButton botoIniciSessio;
 
-    public FinestraVerificacio(String tokenGenerat) {
+    public FinestraVerificacio(String tokenGenerat, ServeiUsuari serveiUsuari, Navegador navegador) {
         this.tokenGenerat = tokenGenerat;
 
-        serveiUsuari = new ServeiUsuari();
+        this.serveiUsuari = serveiUsuari;
+        this.navegador = navegador;
 
         inicialitzarComponents();
         configurarFinestra();
@@ -36,7 +39,7 @@ public class FinestraVerificacio extends JFrame{
 
         SwingUtilities.invokeLater(() -> textTokenIntroduit.requestFocusInWindow());
 
-        Navegador.registrarVerificacio(this);
+        navegador.registrarVerificacio(this);
 
         setVisible(true);
 
@@ -50,13 +53,8 @@ public class FinestraVerificacio extends JFrame{
     }
 
     private void inicialitzarComponents() {
-        titol = new JLabel("Verificació del compte");
-        titol.setHorizontalAlignment(SwingConstants.CENTER);
-        titol.setFont(new Font("SansSerif", Font.BOLD, 28));
-
-        subtitol = new JLabel("Últim pas abans de començar");
-        subtitol.setHorizontalAlignment(SwingConstants.CENTER);
-        subtitol.setForeground(Color.GRAY);
+        titol = TemaUI.crearTitol("Verificació del compte");
+        subtitol = TemaUI.crearSubtitol("Últim pas abans de començar");
 
         textTokenGenerat = new JTextField(tokenGenerat);
         textTokenGenerat.setEditable(false);
@@ -85,30 +83,14 @@ public class FinestraVerificacio extends JFrame{
     }
 
     private void configurarLayout() {
-        JPanel capsalera = new JPanel();
-        capsalera.setLayout(new BoxLayout(capsalera, BoxLayout.Y_AXIS));
-        capsalera.setBorder(BorderFactory.createEmptyBorder(25, 20, 15, 20));
+        JPanel capsalera = Panells.capsalera(titol, subtitol);
 
-        titol.setAlignmentX(Component.CENTER_ALIGNMENT);
-        subtitol.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel panellPrincipal = Panells.formulari();
 
-        capsalera.add(titol);
-        capsalera.add(Box.createVerticalStrut(5));
-        capsalera.add(subtitol);
-
-        JPanel panellPrincipal = new JPanel(new GridBagLayout());
-
-        panellPrincipal.setBorder(BorderFactory.createEmptyBorder(25, 30, 25, 30));
-
-        GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.insets = new Insets(10, 10, 10, 10);
-
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        GridBagConstraints gbc = GridBagConstraintsUtil.crear(new Insets(10, 10, 10, 10));
 
         int fila = 0;
 
-        gbc.gridy = fila;
         JLabel info = new JLabel("""
                 <html>
                 <center>
@@ -120,37 +102,19 @@ public class FinestraVerificacio extends JFrame{
         TemaUI.aplicarEtiqueta(info);
         info.setForeground(Color.GRAY);
         info.setHorizontalAlignment(SwingConstants.CENTER);
-        panellPrincipal.add(info, gbc);
+        panellPrincipal.add(info, GridBagConstraintsUtil.posicio(gbc, fila++));
 
-        fila++;
+        panellPrincipal.add(textTokenGenerat, GridBagConstraintsUtil.posicio(gbc, fila++));
 
-        gbc.gridy = fila;
-        panellPrincipal.add(textTokenGenerat, gbc);
+        panellPrincipal.add(botoCopiar, GridBagConstraintsUtil.posicio(gbc, fila++));
 
-        fila++;
+        panellPrincipal.add(TemaUI.crearEtiqueta("Enganxa aquí el token"), GridBagConstraintsUtil.posicio(gbc, fila++));
 
-        gbc.gridy = fila;
-        panellPrincipal.add(botoCopiar, gbc);
+        panellPrincipal.add(textTokenIntroduit, GridBagConstraintsUtil.posicio(gbc, fila++));
 
-        fila++;
+        JPanel panellBotons = Panells.botonsFlow(botoVerificar, botoIniciSessio);
 
-        gbc.gridy = fila;
-        panellPrincipal.add(new JLabel("Enganxa aquí el token"), gbc);
-
-        fila++;
-
-        gbc.gridy = fila;
-        panellPrincipal.add(textTokenIntroduit, gbc);
-
-        fila ++;
-
-        JPanel panellBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
-
-        panellBotons.add(botoVerificar);
-        panellBotons.add(botoIniciSessio);
-
-        gbc.gridy = fila;
-        panellPrincipal.add(panellBotons, gbc);
+        panellPrincipal.add(panellBotons, GridBagConstraintsUtil.posicio(gbc, fila));
 
         add(capsalera, BorderLayout.NORTH);
         add(panellPrincipal, BorderLayout.CENTER);
@@ -187,7 +151,7 @@ public class FinestraVerificacio extends JFrame{
 
             JOptionPane.showMessageDialog(this, "El teu compte s'ha verificat correctament.\nJa pots iniciar sessió", "Compte verificat", JOptionPane.INFORMATION_MESSAGE);
 
-                Navegador.obrirLogin();
+                navegador.obrirLogin();
                 dispose();
 
         } catch (Exception ex) {
@@ -196,7 +160,7 @@ public class FinestraVerificacio extends JFrame{
     }
 
     private void tornarLogin() {
-        Navegador.obrirLogin();
+        navegador.obrirLogin();
         dispose();
     }
 }
