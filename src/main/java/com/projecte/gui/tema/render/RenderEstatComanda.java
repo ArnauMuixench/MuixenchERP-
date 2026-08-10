@@ -1,4 +1,4 @@
-package com.projecte.gui.render;
+package com.projecte.gui.tema.render;
 
 import com.projecte.classes.enums.cli.EstatComanda;
 import com.projecte.gui.tema.apis.ColorsUI;

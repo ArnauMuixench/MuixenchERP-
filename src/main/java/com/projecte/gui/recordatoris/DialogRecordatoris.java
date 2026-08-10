@@ -3,7 +3,7 @@ package com.projecte.gui.recordatoris;
 import com.projecte.classes.recordatoris.Recordatori;
 import com.projecte.configuracio.servei.ServeiRecordatoris;
 import com.projecte.gui.models.TaulaRecordatoris;
-import com.projecte.gui.render.RendererRecordatoris;
+import com.projecte.gui.tema.render.RendererRecordatoris;
 import com.projecte.gui.tema.apis.*;
 
 import javax.swing.*;
@@ -51,7 +51,7 @@ public class DialogRecordatoris extends JDialog {
     }
 
     private void configurarFinestra() {
-        setSize(850, 450);
+        setSize(MidesUI.DIALOG_MITJA);
         setLocationRelativeTo(getOwner());
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     }

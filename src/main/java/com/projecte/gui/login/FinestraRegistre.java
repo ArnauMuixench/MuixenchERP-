@@ -2,12 +2,11 @@ package com.projecte.gui.login;
 
 import com.projecte.classes.Usuari;
 import com.projecte.configuracio.servei.ServeiUsuari;
-import com.projecte.gui.tema.apis.Botons;
+import com.projecte.gui.tema.apis.*;
 import com.projecte.gui.tema.PlaceHolderPasswordField;
 import com.projecte.gui.tema.PlaceHolderTextField;
-import com.projecte.gui.tema.apis.Panells;
-import com.projecte.gui.tema.apis.TemaUI;
-import com.projecte.gui.tema.apis.GridBagConstraintsUtil;
+import com.projecte.gui.tema.components.compostos.DialegsUI;
+import com.projecte.gui.tema.components.compostos.FormulariUI;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
@@ -40,8 +39,6 @@ public class FinestraRegistre extends JFrame {
 
         navegador.registrarRegistre(this);
 
-        TemaUI.aplicarFrame(this);
-
         getRootPane().setDefaultButton(botoRegistrar);
 
         setVisible(true);
@@ -63,38 +60,35 @@ public class FinestraRegistre extends JFrame {
     private void configurarFinestra() {
         setTitle("MUIXENCH ERP - Registrar-se");
 
-        setSize(550, 400);
+        setSize(MidesUI.FINESTRA_MOLT_PETITA);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+
+        TemaUI.aplicarFrame(this);
     }
 
     private void configurarLayout() {
         JPanel capsalera = Panells.capsalera(titol, subtitol);
 
-        JPanel panellPrincipal = Panells.formulari();
+        JPanel panellPrincipal = Panells.crearFormulari();
 
         GridBagConstraints gbc = GridBagConstraintsUtil.crear(new Insets(10, 10, 10, 10));
 
         int fila = 0;
 
-        panellPrincipal.add(TemaUI.crearEtiqueta("Nom d'usuari:"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
-        panellPrincipal.add(textNomUsuari, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
-
-        panellPrincipal.add(TemaUI.crearEtiqueta("Correu electrònic:"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
-        panellPrincipal.add(textCorreuElectronic, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
-
-        panellPrincipal.add(TemaUI.crearEtiqueta("Contrassenya:"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
-        panellPrincipal.add(textContrassenya, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
-
-        panellPrincipal.add(TemaUI.crearEtiqueta("Confirmar contrassenya:"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
-        panellPrincipal.add(textConfirmacio, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
+        FormulariUI.afegirFila(panellPrincipal, gbc, fila++, "Nom d'usuari:", textNomUsuari);
+        FormulariUI.afegirFila(panellPrincipal, gbc, fila++, "Correu electrònic:", textCorreuElectronic);
+        FormulariUI.afegirFila(panellPrincipal, gbc, fila++, "Contrassenya:", textContrassenya);
+        FormulariUI.afegirFila(panellPrincipal, gbc, fila++, "Confirmar contrassenya:", textConfirmacio);
 
         JPanel panellBotons = Panells.botonsFlow(botoRegistrar, botoTornar);
 
         panellPrincipal.add(panellBotons, GridBagConstraintsUtil.posicio(gbc, 0, fila, 2));
 
+        JPanel contenidorFormulari = Panells.crearContenidorCentrat(panellPrincipal);
+
         add(capsalera, BorderLayout.NORTH);
-        add(panellPrincipal, BorderLayout.CENTER);
+        add(contenidorFormulari, BorderLayout.CENTER);
     }
 
     private void configurarEvents() {
@@ -104,24 +98,33 @@ public class FinestraRegistre extends JFrame {
 
     private void registrar() {
         try {
-            Usuari usuari = new Usuari();
-
-            usuari.setNomUsuari(textNomUsuari.getText().trim());
-            usuari.setCorreuElectronic(textCorreuElectronic.getText().trim());
-            usuari.setContrassenya(new String(textContrassenya.getPassword()));
-
-            String confirmacio = new String(textConfirmacio.getPassword());
-
-            String token = serveiUsuari.registrar(usuari, confirmacio);
-
-            JOptionPane.showMessageDialog(this, "El compte s'ha creat correctament\nAra, verifica el teu compte amb el token generat");
-
-            dispose();
-
-            navegador.obrirFinestraVerificacio(token);
+            String token = serveiUsuari.registrar(crearUsuari(), obtenirConfirmacio());
+            mostrarMissatgeExit(token);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            DialegsUI.error(this, ex.getMessage());
         }
+    }
+
+    private Usuari crearUsuari() {
+        Usuari usuari = new Usuari();
+
+        usuari.setNomUsuari(textNomUsuari.getText().trim());
+        usuari.setCorreuElectronic(textCorreuElectronic.getText().trim());
+        usuari.setContrassenya(new String(textContrassenya.getPassword()));
+
+        return usuari;
+    }
+
+    private String obtenirConfirmacio() {
+        return new String(textConfirmacio.getPassword());
+    }
+
+    private void mostrarMissatgeExit(String token) {
+        DialegsUI.info(this, "El compte s'ha creat correctament");
+
+        dispose();
+
+        navegador.obrirFinestraVerificacio(token);
     }
 
     private void tornarLogin() {

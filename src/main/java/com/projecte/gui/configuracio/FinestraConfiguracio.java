@@ -5,11 +5,8 @@ import com.projecte.configuracio.servei.ServeiPermissos;
 import com.projecte.configuracio.servei.ServeiSessioUsuari;
 import com.projecte.configuracio.servei.ServeiUsuari;
 import com.projecte.gui.principal.FinestraPrincipal;
-import com.projecte.gui.tema.apis.Botons;
-import com.projecte.gui.tema.apis.Panells;
-import com.projecte.gui.tema.apis.TemaUI;
+import com.projecte.gui.tema.apis.*;
 import com.projecte.gui.util.Navegador;
-import com.projecte.gui.tema.apis.GridBagConstraintsUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -81,7 +78,7 @@ public class FinestraConfiguracio extends JFrame{
 
     private void configurarFinestra() {
         setTitle("Configuració");
-        setSize(500, 300);
+        setSize(MidesUI.FINESTRA_PETITA);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         TemaUI.aplicarFrame(this);
@@ -89,9 +86,9 @@ public class FinestraConfiguracio extends JFrame{
 
     private void configurarLayout() {
         setLayout(new BorderLayout());
-        JPanel panellPrincipal = Panells.formulari();
+        JPanel panellPrincipal = Panells.crearFormulari();
 
-        GridBagConstraints gbc = GridBagConstraintsUtil.crear();
+        GridBagConstraints gbc = GridBagConstraintsUtil.crear(5, 5, 5, 5);
 
         int fila = 0;
 
@@ -100,7 +97,7 @@ public class FinestraConfiguracio extends JFrame{
 
         JPanel panellBotons = Panells.botonsFlow(botoGestioUsuaris, botoTornar, botoTancarSessio);
 
-        panellPrincipal.add(panellBotons, GridBagConstraintsUtil.posicio(gbc, fila));
+        panellPrincipal.add(crearPanellBotons(), GridBagConstraintsUtil.posicio(gbc, fila));
 
         add(panellPrincipal, BorderLayout.CENTER);
     }
@@ -114,7 +111,7 @@ public class FinestraConfiguracio extends JFrame{
     private JPanel crearPanellBotons() {
         JPanel panell = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
-        if (serveiPermissos.esAdmin()) {
+        if (serveiPermissos.potGestionarUsuaris()) {
             panell.add(botoGestioUsuaris);
         }
 

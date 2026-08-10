@@ -7,10 +7,8 @@ import com.projecte.configuracio.servei.ServeiSessioUsuari;
 import com.projecte.configuracio.servei.excepcions.usu.ContrassenyaInvalidaException;
 import com.projecte.configuracio.servei.excepcions.usu.CorreuInvalidException;
 import com.projecte.gui.tema.*;
-import com.projecte.gui.tema.apis.Botons;
-import com.projecte.gui.tema.apis.Panells;
-import com.projecte.gui.tema.apis.TemaUI;
-import com.projecte.gui.tema.apis.GridBagConstraintsUtil;
+import com.projecte.gui.tema.apis.*;
+import com.projecte.gui.tema.components.compostos.FormulariUI;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
@@ -21,8 +19,6 @@ public class FinestraLogin extends JFrame {
     private final ServeiUsuari serveiUsuari;
     private final Navegador navegador;
     private final ServeiSessioUsuari serveiSessioUsuari;
-
-    private static final int AMPLADA = 2;
 
     private JLabel titol;
     private JLabel subtitol;
@@ -37,8 +33,6 @@ public class FinestraLogin extends JFrame {
         this.serveiUsuari = serveiUsuari;
         this.serveiSessioUsuari = serveiSessioUsuari;
         this.navegador = navegador;
-
-        TemaUI.aplicarFrame(this);
 
         inicialitzarComponents();
         configurarFinestra();
@@ -65,7 +59,7 @@ public class FinestraLogin extends JFrame {
 
     private void configurarFinestra() {
         setTitle("MUIXENCH ERP - Inici de sessió");
-        setSize(520, 340);
+        setSize(MidesUI.FINESTRA_MOLT_PETITA);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
@@ -75,24 +69,26 @@ public class FinestraLogin extends JFrame {
     private void configurarLayout() {
         JPanel capsalera = Panells.capsalera(titol, subtitol);
 
-        JPanel panellPrincipal = Panells.formulari();
+        JPanel panellPrincipal = Panells.crearFormulari();
 
         GridBagConstraints gbc = GridBagConstraintsUtil.crear(new Insets(10, 10, 10, 10));
 
         int fila = 0;
 
-        panellPrincipal.add(TemaUI.crearEtiqueta("Correu electrònic"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
-        panellPrincipal.add(textCorreu, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
-
-        panellPrincipal.add(TemaUI.crearEtiqueta("Contrassenya"), GridBagConstraintsUtil.posicio(gbc, 0, fila));
-        panellPrincipal.add(textContrassenya, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
+        FormulariUI.afegirFila(panellPrincipal, gbc, fila++, "Correu electrònic:", textCorreu);
+        FormulariUI.afegirFila(panellPrincipal, gbc, fila++, "Contrassenya:", textContrassenya);
 
         JPanel panellBotons = Panells.botonsFlow(botoLogin, botoRegistrar);
 
         panellPrincipal.add(panellBotons, GridBagConstraintsUtil.posicio(gbc, 1, fila, 2));
 
+        JPanel contenidorFormulari = Panells.crearContenidorCentrat(panellPrincipal);
+        contenidorFormulari.add(capsalera);
+        contenidorFormulari.add(Box.createVerticalStrut(15));
+        contenidorFormulari.add(panellPrincipal);
+
         add(capsalera, BorderLayout.NORTH);
-        add(panellPrincipal, BorderLayout.CENTER);
+        add(contenidorFormulari, BorderLayout.CENTER);
     }
 
     private void configurarEvents() {
@@ -106,16 +102,9 @@ public class FinestraLogin extends JFrame {
     private void iniciarSessio() {
         try {
             String correu = textCorreu.getText().trim();
-
             String contrassenya = new String(textContrassenya.getPassword());
 
-            if (correu.isBlank()) {
-                throw new CorreuInvalidException("Has d'introduir el teu correu electrònic");
-            }
-
-            if (contrassenya.isBlank()) {
-                throw new ContrassenyaInvalidaException("Has d'introduir la teva contrassenya");
-            }
+            validarDades(correu, contrassenya);
 
             Usuari usuari = serveiUsuari.iniciSessio(correu, contrassenya);
 
@@ -125,6 +114,16 @@ public class FinestraLogin extends JFrame {
             dispose();
         } catch (Exception ex) {
             Dialogs.error(this, ex);
+        }
+    }
+
+    private void validarDades(String correu, String contrassenya) {
+        if (correu.isBlank()) {
+            throw new CorreuInvalidException("Has d'introduir el teu correu electrònic");
+        }
+
+        if (contrassenya.isBlank()) {
+            throw new ContrassenyaInvalidaException("Has d'introduir la teva contrassenya");
         }
     }
 }

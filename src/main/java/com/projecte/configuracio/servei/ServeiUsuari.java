@@ -58,20 +58,24 @@ public class ServeiUsuari {
     }
 
     public List<Usuari> obtenirTots() {
+        validarAdministrador();
         return usuariRepository.findAll();
     }
 
     public void ferAdmin(Usuari usuari) {
+        validarAdministrador();
         canviarRol(usuari, Rol.ADMINISTRADOR);
     }
 
     public void ferUsuari(Usuari usuari) {
+        validarAdministrador();
         canviarRol(usuari, Rol.USUARI);
     }
 
     @Transactional
     public void canviarRol(Usuari usuari, Rol rol) {
         validarUsuariNoNul(usuari);
+        validarAdministrador();
 
         if (usuari.getRol() == rol) {
             return;
@@ -94,6 +98,7 @@ public class ServeiUsuari {
 
     @Transactional
     public void eliminar(Usuari usuari) {
+        validarAdministrador();
         validarEliminacio(usuari);
 
         usuariRepository.delete(usuari);
@@ -242,6 +247,14 @@ public class ServeiUsuari {
     private void validarUsuariNoNul(Usuari usuari) {
         if (usuari == null) {
             throw new NoSeleccionatException("Has de seleccionar un usuari");
+        }
+    }
+
+    private void validarAdministrador() {
+        Usuari actual = serveiSessioUsuari.obtenirUsuariActual();
+
+        if (actual == null || actual.getRol() != Rol.ADMINISTRADOR) {
+            throw new ValidacioException("Només els administradors poden gestionar els usuaris");
         }
     }
 }

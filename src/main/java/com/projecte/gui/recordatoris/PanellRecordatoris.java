@@ -3,10 +3,11 @@ package com.projecte.gui.recordatoris;
 import com.projecte.classes.recordatoris.Recordatori;
 import com.projecte.configuracio.servei.ServeiRecordatoris;
 import com.projecte.gui.models.TaulaRecordatoris;
-import com.projecte.gui.render.RendererRecordatoris;
+import com.projecte.gui.tema.render.RendererRecordatoris;
 import com.projecte.gui.tema.apis.*;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +18,6 @@ public class PanellRecordatoris extends JPanel {
     private JLabel etiquetaInfo;
     private JTable taula;
     private TaulaRecordatoris model;
-
-    private JButton botoTancar;
 
     public PanellRecordatoris(ServeiRecordatoris serveiRecordatoris) {
         this.serveiRecordatoris = serveiRecordatoris;
@@ -33,18 +32,20 @@ public class PanellRecordatoris extends JPanel {
     private void inicialitzarComponents() {
         etiquetaInfo = new JLabel();
         etiquetaInfo.setHorizontalAlignment(SwingConstants.CENTER);
-
         model = new TaulaRecordatoris(new ArrayList<>());
-
         taula = new JTable(model);
+
+        configurarTaula();
+        configurarColumnes();
+        configurarCapçalera();
+    }
+
+    private void configurarTaula() {
         taula.setDefaultRenderer(Object.class, new RendererRecordatoris());
+
         taula.setRowHeight(32);
         taula.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         taula.setFillsViewportHeight(true);
-
-        for (int i = 0; i < model.getColumnCount(); i++) {
-            taula.getColumnModel().getColumn(i).setPreferredWidth(model.ampladaColumna(i));
-        }
 
         taula.setShowGrid(false);
         taula.setIntercellSpacing(new Dimension(0, 0));
@@ -52,9 +53,12 @@ public class PanellRecordatoris extends JPanel {
 
         taula.getTableHeader().setReorderingAllowed(false);
         taula.getTableHeader().setResizingAllowed(false);
+    }
 
-        botoTancar = Botons.botoSecundari("Tancar", "tornar.png");
-        botoTancar.setHorizontalAlignment(SwingConstants.CENTER);
+    private void configurarColumnes() {
+        for (int i = 0; i < model.getColumnCount(); i++) {
+            taula.getColumnModel().getColumn(i).setPreferredWidth(model.ampladaColumna(i));
+        }
     }
 
     private void configurarLayout() {
@@ -68,13 +72,17 @@ public class PanellRecordatoris extends JPanel {
 
         JScrollPane scroll = Taules.scroll(taula);
 
-        JPanel panellSud = Panells.botonsFlow(FlowLayout.RIGHT, botoTancar);
-
         TemaUI.aplicarMarge(this, 10);
 
         add(panellNord, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
-        add(panellSud, BorderLayout.SOUTH);
+    }
+
+    private void configurarCapçalera() {
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer();
+        renderer.setHorizontalAlignment(SwingConstants.LEFT);
+
+        taula.getTableHeader().setDefaultRenderer(renderer);
     }
 
     private void carregarRecordatoris() {
@@ -82,7 +90,11 @@ public class PanellRecordatoris extends JPanel {
 
         model.actualitzar(recordatoris);
 
-        etiquetaInfo.setText("Hi ha " + recordatoris.size() + " entregues que necessiten atenció");
+        actualitzarNumeroRecordatoris(recordatoris.size());
+    }
+
+    private void actualitzarNumeroRecordatoris(int total) {
+        etiquetaInfo.setText("Hi ha " + total + " entregues que necessiten atenció");
     }
 
     public void refrescar() {

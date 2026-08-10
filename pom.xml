@@ -12,7 +12,7 @@
     </parent>
 
     <groupId>com.projecte</groupId>
-    <artifactId>muixenchERP</artifactId>
+    <artifactId>muixenchDevelopment</artifactId>
     <version>1.1.0</version>
 
     <properties>
@@ -69,6 +69,12 @@
             <groupId>org.mindrot</groupId>
             <artifactId>jbcrypt</artifactId>
             <version>0.4</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.toedter</groupId>
+            <artifactId>jcalendar</artifactId>
+            <version>1.4</version>
         </dependency>
 
     </dependencies>

@@ -16,14 +16,6 @@ public class ServeiSessioUsuari {
         return usuariActual;
     }
 
-    public boolean esAdmin() {
-        return teRol(Rol.ADMINISTRADOR);
-    }
-
-    public boolean esUsuari() {
-        return teRol(Rol.USUARI);
-    }
-
     public boolean teRol(Rol rol) {
         return obtenirRol() == rol;
     }

@@ -1,9 +1,9 @@
 package com.projecte.gui.tema.apis;
 
 import com.projecte.gui.models.TaulaClients;
-import com.projecte.gui.render.RenderEstatComanda;
-import com.projecte.gui.render.RenderPreu;
-import com.projecte.gui.render.RendererPrioritatComanda;
+import com.projecte.gui.tema.render.RenderEstatComanda;
+import com.projecte.gui.tema.render.RenderPreu;
+import com.projecte.gui.tema.render.RendererPrioritatComanda;
 
 import javax.swing.*;
 import javax.swing.table.TableModel;

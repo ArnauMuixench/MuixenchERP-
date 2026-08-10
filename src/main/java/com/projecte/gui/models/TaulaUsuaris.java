@@ -8,6 +8,10 @@ import java.util.List;
 public class TaulaUsuaris extends AbstractTableModel {
     private final List<Usuari> usuaris;
 
+    private static final String[] COLUMNES = {
+            "ID", "Nom usuari", "Correu electrònic", "Rol", "Estat"
+    };
+
     private static final int COL_ID = 0;
     private static final int COL_NOM = 1;
     private static final int COL_CORREU = 2;
@@ -16,10 +20,6 @@ public class TaulaUsuaris extends AbstractTableModel {
 
     private static final String VALIDAT = "Validat";
     private static final String NO_VALIDAT = "No validat";
-
-    private static final String[] COLUMNES = {
-            "ID", "Nom usuari", "Correu electrònic", "Rol", "Estat"
-    };
 
     public TaulaUsuaris(List<Usuari> usuaris) {
         this.usuaris = usuaris;
@@ -42,7 +42,7 @@ public class TaulaUsuaris extends AbstractTableModel {
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
-        Usuari usuari = usuaris.get(rowIndex);
+        Usuari usuari = getUsuariAt(rowIndex);
 
         return switch (columnIndex) {
             case COL_ID -> usuari.getId();
@@ -77,14 +77,10 @@ public class TaulaUsuaris extends AbstractTableModel {
     }
 
     public Usuari getUsuariAt(int row) {
-        if (row < 0 || row >= usuaris.size()) {
-            return null;
-        }
-
         return usuaris.get(row);
     }
 
     public List<Usuari> getUsuaris() {
-        return usuaris;
+        return List.copyOf(usuaris);
     }
 }

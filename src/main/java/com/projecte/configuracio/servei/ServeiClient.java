@@ -1,16 +1,20 @@
 package com.projecte.configuracio.servei;
 
 import com.projecte.classes.Client;
-import com.projecte.classes.enums.cli.EstatComanda;
-import com.projecte.classes.enums.cli.PrioritatComanda;
+import com.projecte.classes.enums.cli.*;
+import com.projecte.configuracio.especificacions.ClientSpecification;
 import com.projecte.configuracio.servei.excepcions.mixt.NoSeleccionatException;
 import com.projecte.configuracio.servei.excepcions.mixt.ValidacioException;
 import com.projecte.configuracio.repositoris.ClientRepository;
+import com.projecte.configuracio.servei.filtres.FiltreClient;
 import jakarta.transaction.Transactional;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /*
@@ -32,7 +36,10 @@ public class ServeiClient {
 
     @Transactional
     public void desar(Client client) {
+        marcarEstatEntregatSiCal(client);
+
         validarClient(client);
+        actualitzarPrioritat(client);
 
         clientRepository.save(client);
     }
@@ -40,9 +47,11 @@ public class ServeiClient {
     @Transactional
     public void modificar(Client client) {
         validarClientNoNul(client);
-        validarClient(client);
+        marcarEstatEntregatSiCal(client);
 
+        validarClient(client);
         actualitzarPrioritat(client);
+
         clientRepository.save(client);
     }
 
@@ -61,11 +70,110 @@ public class ServeiClient {
         return clientRepository.findAll();
     }
 
+    public List<Client> filtrarClients(String nom, PlataformaContacte plataforma, EstatComanda estat, PrioritatComanda prioritat, Pais pais, LocalDate desDe, LocalDate finsA) {
+        Specification<Client> specification = Specification
+                .where(ClientSpecification.nomConte(nom))
+                .and(ClientSpecification.plataformaEs(plataforma))
+                .and(ClientSpecification.paisEs(pais))
+                .and(ClientSpecification.dataRebuda(desDe, finsA))
+                .and(ClientSpecification.dataPrevista(desDe, finsA))
+                .and(ClientSpecification.dataEntrega(desDe, finsA))
+                .and(ClientSpecification.estatEs(estat))
+                .and(ClientSpecification.prioritatEs(prioritat));
+
+        return clientRepository.findAll(specification);
+    }
+
     public List<Client> cercar(String text) {
 
         return clientRepository.findAll();
 
         // return clientRepository.cercar("%" + text.trim().toLowerCase() + "%");
+    }
+
+    public List<Client> cercarClients(FiltreClient filtre) {
+
+        Specification<Client> spec = Specification.where(null);
+
+        if (filtre.getNom() != null && !filtre.getNom().isBlank()) {
+            spec = spec.and(ClientSpecification.nomConte(filtre.getNom()));
+        }
+
+        if (filtre.getPlataforma() != null) {
+            spec = spec.and(ClientSpecification.plataformaEs(filtre.getPlataforma()));
+        }
+
+        if (filtre.getServei() != null && !filtre.getServei().equals("Tots")) {
+            spec = spec.and(ClientSpecification.serveiEs(filtre.getServei()));
+        }
+
+        if (filtre.getPais() != null) {
+            spec = spec.and(ClientSpecification.paisEs(filtre.getPais()));
+        }
+
+        if (filtre.getDivisa() != null) {
+            spec = spec.and(ClientSpecification.divisaEs(filtre.getDivisa()));
+        }
+
+        if (filtre.getEstat() != null) {
+            spec = spec.and(ClientSpecification.estatEs(filtre.getEstat()));
+        }
+
+        if (filtre.getPrioritat() != null) {
+            spec = spec.and(ClientSpecification.prioritatEs(filtre.getPrioritat()));
+        }
+
+        if (filtre.getDataRebudaDesDe() != null || filtre.getDataRebudaFinsA() != null) {
+            spec = spec.and(ClientSpecification.dataRebuda(filtre.getDataRebudaDesDe(), filtre.getDataRebudaFinsA()));
+        }
+
+        if (filtre.getDataPrevistaDesDe() != null || filtre.getDataPrevistaFinsA() != null) {
+            spec = spec.and(ClientSpecification.dataPrevista(filtre.getDataPrevistaDesDe(), filtre.getDataPrevistaFinsA()));
+        }
+
+        if (filtre.getDataEntregaDesDe() != null || filtre.getDataEntregaFinsA() != null) {
+            spec = spec.and(ClientSpecification.dataEntrega(filtre.getDataEntregaDesDe(), filtre.getDataEntregaFinsA()));
+        }
+
+        return clientRepository.findAll(spec);
+    }
+
+    public long comptarEntreguesAvui() {
+        LocalDate avui = LocalDate.now();
+
+        return clientRepository.countByDataEntregaPrevistaAndEstat(avui, EstatComanda.PENDENT);
+    }
+
+    public long comptarEntreguesSetmana() {
+        LocalDate avui = LocalDate.now();
+        LocalDate iniciSetmana = avui.with(DayOfWeek.MONDAY);
+        LocalDate finalSetmana = avui.with(DayOfWeek.SUNDAY);
+
+        return clientRepository.countByDataEntregaPrevistaBetweenAndEstat(iniciSetmana, finalSetmana, EstatComanda.PENDENT);
+    }
+
+    public long comptarComandesEntregadesTard() {
+        return clientRepository.countEntregadesTard(EstatComanda.ENTREGADA);
+    }
+
+    public long comptarEntreguesEndarrerides() {
+        long pendentsEndarrerides =
+                clientRepository.countByDataEntregaPrevistaBeforeAndEstat(LocalDate.now(), EstatComanda.PENDENT);
+
+        long entregadesTard = comptarComandesEntregadesTard();
+
+        return pendentsEndarrerides + entregadesTard;
+    }
+
+    public List<Client> obtenirProperesEntregues() {
+        LocalDate avui = LocalDate.now();
+
+        List<Client> clients = clientRepository
+                .findTop5ByDataEntregaPrevistaGreaterThanEqualAndEstatNotOrderByDataEntregaPrevistaAsc(avui, EstatComanda.ENTREGADA);
+
+        clients.forEach(this::actualitzarPrioritat);
+
+        return clients;
     }
 
     private void validarClient(Client client) {
@@ -123,6 +231,10 @@ public class ServeiClient {
         BigDecimal preu = client.getPreuIntroduit();
 
         if (preu == null) {
+            if (client.getEstat() == EstatComanda.CANCELADA) {
+                return;
+            }
+
             throw new ValidacioException("Has d'introduir el preu del servei");
         }
 
@@ -132,18 +244,18 @@ public class ServeiClient {
     }
 
     private void validarHores(Client client) {
-        int hores = client.getNumHoresTreballades();
-
         if (!treballPerHores(client)) {
             return;
         }
 
-        if (!estaFinalitzada(client)) {
+        if (client.getDataEntregaFinal() == null) {
             return;
         }
 
         if (client.getNumHoresTreballades() <= 0) {
-            throw new ValidacioException("Has d'introduir el nombre d'hores treballades");
+            throw new ValidacioException(
+                    "Has d'introduir el nombre d'hores treballades per a una comanda d'Upwork entregada"
+            );
         }
     }
 
@@ -181,6 +293,21 @@ public class ServeiClient {
         modificar(client);
     }
 
+    public void marcarEstatEntregatSiCal(Client client) {
+        LocalDate entrega = client.getDataEntregaFinal();
+        EstatComanda estat = client.getEstat();
+
+        if (entrega != null && estat != EstatComanda.ENTREGADA) {
+            client.setEstat(EstatComanda.ENTREGADA);
+        }
+    }
+
+    public void assignarEntregat(Client client) {
+        marcarEstatEntregatSiCal(client);
+
+        modificar(client);
+    }
+
     //Pendents d'implementar (cancelarComanda, marcarPendent i canviarEstat)
     public void cancelarComanda(Client client) {
         client.setEstat(EstatComanda.CANCELADA);
@@ -205,13 +332,19 @@ public class ServeiClient {
     }
 
     private void canviarAFinalitzada(Client client, EstatComanda estat) {
+        LocalDate entrega = client.getDataEntregaFinal();
+
         if (estat == null) {
             return;
         }
 
-        if (estat == EstatComanda.ENTREGADA && client.getDataEntregaFinal() == null) {
+        if (estat == EstatComanda.ENTREGADA && entrega == null) {
             marcarEntregat(client);
             return;
+        }
+
+        if (entrega != null && !(estat == EstatComanda.ENTREGADA)) {
+            assignarEntregat(client);
         }
     }
 
@@ -230,7 +363,7 @@ public class ServeiClient {
     }
 
     private void assignarDataEntregaFinalSiCal(Client client) {
-        if (client.getDataEntregaFinal() == null) {
+        if (client.getDataEntregaFinal() == null && client.getEstat() == EstatComanda.ENTREGADA) {
             client.setDataEntregaFinal(LocalDate.now());
         }
     }
@@ -240,17 +373,40 @@ public class ServeiClient {
     }
 
     private PrioritatComanda calcularPrioritat(Client client) {
-        if (client.getDataEntregaFinal() == null) {
-            return client.getPrioritat();
+        LocalDate prevista = client.getDataEntregaPrevista();
+
+        if (prevista == null) {
+            return null;
         }
 
-        //Funcionalitat parcialment implementada
-        // En el futur, calcularà:
-        // LLUNYANA, NORMAL, PROPERA I URGENT, a més de la ja implementada ENDARRERIDA
-        if (client.getDataEntregaFinal().isAfter(client.getDataEntregaPrevista())) {
+        if (client.getDataEntregaFinal() != null) {
+            if (client.getDataEntregaFinal().isAfter(prevista)) {
+                return PrioritatComanda.ENDARRERIDA;
+            }
+
+            return PrioritatComanda.NORMAL;
+        }
+
+        LocalDate avui = LocalDate.now();
+
+        if (prevista.isBefore(avui)) {
             return PrioritatComanda.ENDARRERIDA;
         }
 
-        return PrioritatComanda.NORMAL;
+        long diesRestants = ChronoUnit.DAYS.between(avui, prevista);
+
+        if (diesRestants <= 1) {
+            return PrioritatComanda.URGENT;
+        }
+
+        if (diesRestants <= 3) {
+            return PrioritatComanda.PROPERA;
+        }
+
+        if (diesRestants <= 7) {
+            return PrioritatComanda.NORMAL;
+        }
+
+        return PrioritatComanda.LLUNYANA;
     }
 }

@@ -7,7 +7,6 @@ import com.projecte.gui.login.FinestraVerificacio;
 import com.projecte.gui.principal.FinestraPrincipal;
 import com.projecte.gui.configuracio.FinestraConfiguracio;
 import com.projecte.gui.recordatoris.FinestraRecordatoris;
-import com.projecte.gui.tema.apis.FabricaFinestres;
 import org.springframework.stereotype.Component;
 
 import javax.swing.*;

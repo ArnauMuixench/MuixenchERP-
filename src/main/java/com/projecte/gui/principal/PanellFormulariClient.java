@@ -8,20 +8,22 @@ import com.projecte.classes.enums.cli.PlataformaContacte;
 import com.projecte.configuracio.servei.ServeiPreu;
 import com.projecte.configuracio.servei.ServeisPerPlataforma;
 import com.projecte.configuracio.servei.excepcions.cli.*;
-import com.projecte.gui.render.ComboBoxRenderer;
-import com.projecte.gui.tema.PlaceHolderTextField;
-import com.projecte.gui.tema.apis.GridBagConstraintsUtil;
 import com.projecte.gui.tema.apis.Panells;
+import com.projecte.gui.tema.components.basics.CampTextUI;
+import com.projecte.gui.tema.components.basics.ComboBoxUI;
+import com.projecte.gui.tema.components.compostos.FormulariUI;
+import com.projecte.gui.tema.PlaceHolderTextField;
+import com.projecte.gui.tema.listeners.EscoltadorsAccionsUI;
 
 import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
+import java.util.List;
 
 public class PanellFormulariClient extends JPanel {
+
     private Integer idClientActual;
     private final ServeiPreu serveiPreu;
 
@@ -77,6 +79,8 @@ public class PanellFormulariClient extends JPanel {
     }
 
     public void carregarClient(Client client) {
+        this.idClientActual = client.getId();
+
         carregarDadesBasiques(client);
         carregarPreus(client);
         carregarDates(client);
@@ -86,32 +90,29 @@ public class PanellFormulariClient extends JPanel {
     }
 
     private void carregarDadesBasiques(Client client) {
-        textNomClient.setText(client.getNomClient());
-        comboPlataforma.setSelectedItem(client.getContacte());
-        comboServeiSolicitat.setSelectedItem(client.getServeiSolicitat());
-        comboDivisaSeleccionada.setSelectedItem(client.getDivisa());
-        comboPais.setSelectedItem(client.getPais());
-        comboEstatComanda.setSelectedItem(client.getEstat());
+        CampTextUI.establirValor(textNomClient, client.getNomClient());
+        ComboBoxUI.establirValor(comboPlataforma, client.getContacte());
+        ComboBoxUI.establirValor(comboServeiSolicitat, client.getServeiSolicitat());
+        ComboBoxUI.establirValor(comboDivisaSeleccionada, client.getDivisa());
+        ComboBoxUI.establirValor(comboPais, client.getPais());
+        ComboBoxUI.establirValor(comboEstatComanda, client.getEstat());
     }
 
     private void carregarPreus(Client client) {
-        textPreuIntroduit.setText(client.getPreuIntroduit().toString());
-        textNumHores.setText(String.valueOf(client.getNumHoresTreballades()));
-        textPreuTotalHores.setText(client.getPreuTotalHores().toString());
+        CampTextUI.establirValor(textPreuIntroduit, client.getPreuIntroduit());
+        CampTextUI.establirValor(textNumHores, client.getNumHoresTreballades());
+        CampTextUI.establirValor(textPreuTotalHores, client.getPreuTotalHores());
     }
 
     private void carregarDates(Client client) {
-        textDataRebuda.setText(client.getDataRebuda().toString());
-        textDataPrevista.setText(client.getDataEntregaPrevista().toString());
-
-        textDataFinal.setText(
-                client.getDataEntregaFinal() != null
-                ? client.getDataEntregaFinal().toString()
-                        : ""
-        );
+        CampTextUI.establirValor(textDataRebuda, client.getDataRebuda());
+        CampTextUI.establirValor(textDataPrevista, client.getDataEntregaPrevista());
+        CampTextUI.establirValor(textDataFinal, client.getDataEntregaFinal());
     }
 
     public void netejar() {
+        idClientActual = null;
+
         netejarDadesBasiques();
         netejarPreus();
         netejarDates();
@@ -121,130 +122,85 @@ public class PanellFormulariClient extends JPanel {
 
     private void netejarDadesBasiques() {
         idClientActual = null;
-        textNomClient.setText("");
-        comboPlataforma.setSelectedItem(0);
-        comboServeiSolicitat.setSelectedItem(0);
-        comboDivisaSeleccionada.setSelectedItem(0);
-        comboPais.setSelectedItem(0);
-        comboEstatComanda.setSelectedItem(0);
+        CampTextUI.netejar(textNomClient);
+        ComboBoxUI.netejar(
+                comboPlataforma,
+                comboServeiSolicitat,
+                comboDivisaSeleccionada,
+                comboPais,
+                comboEstatComanda
+        );
     }
 
     private void netejarPreus() {
-        textPreuIntroduit.setText("");
-        textPreuEuros.setText("");
-        textPreuUSD.setText("");
-        textPreuMXN.setText("");
-        textNumHores.setText("");
-        textPreuTotalHores.setText("");
+        CampTextUI.netejar(
+                textPreuIntroduit,
+                textPreuEuros,
+                textPreuUSD,
+                textPreuMXN,
+                textNumHores,
+                textPreuTotalHores
+        );
     }
 
     private void netejarDates() {
-        textDataRebuda.setText("");
-        textDataPrevista.setText("");
-        textDataFinal.setText("");
+        CampTextUI.netejar(textDataRebuda, textDataPrevista, textDataFinal);
     }
 
     private void inicialitzarComponents() {
-        textNomClient = new PlaceHolderTextField(20, "Escriu aquí el nom");
-
-        comboPlataforma = new JComboBox<>();
-        comboPlataforma.addItem(null);
-        for (PlataformaContacte pc : PlataformaContacte.values()) {
-            comboPlataforma.addItem(pc);
-        }
-        comboPlataforma.setRenderer(new ComboBoxRenderer("Selecciona la plataforma"));
-        comboPlataforma.setSelectedIndex(0);
-        comboPlataforma.setMaximumRowCount(8);
-
-        comboServeiSolicitat = new JComboBox<>();
-        comboServeiSolicitat.addItem(null);
-        comboServeiSolicitat.setRenderer(new ComboBoxRenderer("Selecciona el servei"));
-        comboServeiSolicitat.setSelectedIndex(0);
-        comboServeiSolicitat.setMaximumRowCount(8);
-
-        comboDivisaSeleccionada = new JComboBox<>();
-        comboDivisaSeleccionada.addItem(null);
-        for (Divisa d : Divisa.values()) {
-            comboDivisaSeleccionada.addItem(d);
-        }
-        comboDivisaSeleccionada.setRenderer(new ComboBoxRenderer("Selecciona la divisa"));
-        comboDivisaSeleccionada.setSelectedIndex(0);
-
-        comboPais = new JComboBox<>();
-        comboPais.addItem(null);
-        for (Pais p : Pais.values()) {
-            comboPais.addItem(p);
-        }
-        comboPais.setRenderer(new ComboBoxRenderer("Selecciona el país"));
-        comboPais.setSelectedIndex(0);
-
-        textPreuIntroduit = new PlaceHolderTextField(10, "escriu el preu");
-        textPreuEuros = new PlaceHolderTextField(10, "€");
-        textPreuUSD = new PlaceHolderTextField(10, "US$");
-        textPreuMXN = new PlaceHolderTextField(10, "MX$");
-        textNumHores = new PlaceHolderTextField(10, "Escriu aquí el Nº d'hores");
-        textPreuTotalHores = new PlaceHolderTextField(10, "Preu total per hores");
-        textDataRebuda = new PlaceHolderTextField(10, "AAAA-MM-DD");
-        textDataPrevista = new PlaceHolderTextField(10, "AAAA-MM-DD");
-        textDataFinal = new PlaceHolderTextField(10, "AAAA-MM-DD");
-
-        comboEstatComanda = new JComboBox<>();
-        comboEstatComanda.addItem(null);
-        for (EstatComanda ec : EstatComanda.values()) {
-            comboEstatComanda.addItem(ec);
-        }
-        comboEstatComanda.setRenderer(new ComboBoxRenderer("Selecciona l'estat"));
-        comboEstatComanda.setSelectedIndex(0);
-
-        textPreuEuros.setEditable(false);
-        textPreuEuros.setFocusable(false);
-        textPreuEuros.setBorder(null);
-        textPreuEuros.setBackground(getBackground());
-
-        textPreuUSD.setEditable(false);
-        textPreuUSD.setFocusable(false);
-        textPreuUSD.setBorder(null);
-        textPreuUSD.setBackground(getBackground());
-
-        textPreuMXN.setEditable(false);
-        textPreuMXN.setFocusable(false);
-        textPreuMXN.setBorder(null);
-        textPreuMXN.setBackground(getBackground());
-
-        textPreuTotalHores.setEditable(false);
-        textPreuTotalHores.setFocusable(false);
-        textPreuTotalHores.setBorder(null);
-        textPreuTotalHores.setBackground(getBackground());
+        inicialitzarCampsText();
+        inicialitzarCombos();
 
         actualitzarCampsPreuHores();
     }
 
+    private void inicialitzarCampsText() {
+        textNomClient = CampTextUI.crearNomClient();
+        textPreuIntroduit = CampTextUI.crearPreu();
+        textPreuEuros = CampTextUI.crearCalculat("€");
+        textPreuUSD = CampTextUI.crearCalculat("US$");
+        textPreuMXN = CampTextUI.crearCalculat("MX$");
+        textNumHores = CampTextUI.crearHores();
+        textPreuTotalHores = CampTextUI.crearCalculat("Preu total hores");
+        textDataRebuda = CampTextUI.crearData();
+        textDataPrevista = CampTextUI.crearData();
+        textDataFinal = CampTextUI.crearData();
+    }
+
+    private void inicialitzarCombos() {
+        comboPlataforma = ComboBoxUI.crear(PlataformaContacte.values(), "Selecciona la plataforma");
+
+        comboServeiSolicitat = ComboBoxUI.crear();
+        ComboBoxUI.configurarPlaceholder(comboServeiSolicitat, "Selecciona el servei");
+
+        comboDivisaSeleccionada = ComboBoxUI.crear(Divisa.values(), "Selecciona la divisa");
+        comboPais = ComboBoxUI.crear(Pais.values(), "Selecciona el país");
+
+        comboEstatComanda = ComboBoxUI.crear(EstatComanda.values(), "Selecciona l'estat de la comanda");
+    }
+
     private void configurarLayout() {
-        setLayout(new GridBagLayout());
+        Panells.configurarFormulari(this, "DADES DEL CLIENT");
 
-        setBorder(BorderFactory.createTitledBorder("DADES DEL CLIENT"));
-
-        GridBagConstraints gbc = GridBagConstraintsUtil.crear();
-
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        GridBagConstraints gbc = FormulariUI.crearConstraints();
 
         int fila = 0;
 
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Nom del client:", textNomClient);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Plataforma de contacte:", comboPlataforma);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Servei sol·licitat:", comboServeiSolicitat);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Divisa:", comboDivisaSeleccionada);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "País:", comboPais);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Preu introduït:", textPreuIntroduit);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Preu en Euros:", textPreuEuros);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Preu en $USD:", textPreuUSD);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Preu en $MXN:", textPreuMXN);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Nº d'hores treballades:", textNumHores);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Preu total hores:", textPreuTotalHores);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Data de rebuda:", textDataRebuda);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Data prevista d'entrega:", textDataPrevista);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Data d'entrega final:", textDataFinal);
-        Panells.afegirFilaFormulari(this, gbc, fila++, "Estat de la comanda:", comboEstatComanda);
+        FormulariUI.afegirFila(this, gbc, fila++, "Nom del client:", textNomClient);
+        FormulariUI.afegirFila(this, gbc, fila++, "Plataforma de contacte:", comboPlataforma);
+        FormulariUI.afegirFila(this, gbc, fila++, "Servei sol·licitat:", comboServeiSolicitat);
+        FormulariUI.afegirFila(this, gbc, fila++, "Divisa:", comboDivisaSeleccionada);
+        FormulariUI.afegirFila(this, gbc, fila++, "País:", comboPais);
+        FormulariUI.afegirFila(this, gbc, fila++, "Preu introduït:", textPreuIntroduit);
+        FormulariUI.afegirFila(this, gbc, fila++, "Preu en Euros:", textPreuEuros);
+        FormulariUI.afegirFila(this, gbc, fila++, "Preu en $USD:", textPreuUSD);
+        FormulariUI.afegirFila(this, gbc, fila++, "Preu en $MXN:", textPreuMXN);
+        FormulariUI.afegirFila(this, gbc, fila++, "Nº d'hores treballades:", textNumHores);
+        FormulariUI.afegirFila(this, gbc, fila++, "Preu total hores:", textPreuTotalHores);
+        FormulariUI.afegirFila(this, gbc, fila++, "Data de rebuda:", textDataRebuda);
+        FormulariUI.afegirFila(this, gbc, fila++, "Data prevista d'entrega:", textDataPrevista);
+        FormulariUI.afegirFila(this, gbc, fila++, "Data d'entrega final:", textDataFinal);
+        FormulariUI.afegirFila(this, gbc, fila++, "Estat de la comanda:", comboEstatComanda);
 
         gbc.gridx = 0;
         gbc.gridy = fila;
@@ -254,129 +210,143 @@ public class PanellFormulariClient extends JPanel {
     }
 
     private void configurarEvents() {
-        comboPlataforma.addActionListener(e -> {
+        EscoltadorsAccionsUI.afegir(comboPlataforma, () -> {
             actualitzarCampsPreuHores();
             actualitzarServeis();
             actualitzarVisibilitatUpwork();
             actualitzarTotalHores();
         });
 
-        comboDivisaSeleccionada.addActionListener(e -> {
+        EscoltadorsAccionsUI.afegir(comboDivisaSeleccionada, () -> {
             actualitzarConversions();
             actualitzarTotalHores();
         });
 
-        textPreuIntroduit.addActionListener(e -> actualitzarConversions());
-
-        textNumHores.addActionListener(e -> actualitzarTotalHores());
-
-        textDataFinal.getDocument().addDocumentListener(crearDocumentListener(this::actualitzarCampsPreuHores));
+        EscoltadorsAccionsUI.afegir(this::actualitzarConversions, textPreuIntroduit);
+        EscoltadorsAccionsUI.afegir(this::actualitzarTotalHores, textNumHores);
+        EscoltadorsAccionsUI.afegir(() -> {
+            actualitzarCampsPreuHores();
+            actualitzarTotalHores();
+        }, textDataFinal);
     }
 
-    private void configurarCamp(JTextField camp, boolean actiu) {
-        camp.setEditable(actiu);
-        camp.setFocusable(actiu);
-    }
+
 
     private void actualitzarServeis() {
-        comboServeiSolicitat.removeAllItems();
-        comboServeiSolicitat.addItem(null);
-        comboServeiSolicitat.setRenderer(new ComboBoxRenderer("Selecciona el servei"));
+        PlataformaContacte plataforma = ComboBoxUI.obtenir(comboPlataforma);
 
-        PlataformaContacte plata = (PlataformaContacte) comboPlataforma.getSelectedItem();
-
-        if (plata == null) {
-            comboServeiSolicitat.setSelectedIndex(0);
+        if (plataforma == null) {
+            ComboBoxUI.actualitzarItems(
+                    comboServeiSolicitat,
+                    List.of(),
+                    true
+            );
             return;
         }
 
-        ServeisPerPlataforma.obtenirServeis(plata).forEach(comboServeiSolicitat::addItem);
-        comboServeiSolicitat.setSelectedIndex(0);
+        ComboBoxUI.actualitzarItems(
+                comboServeiSolicitat, ServeisPerPlataforma.obtenirServeis(plataforma), true
+                );
     }
 
     private void actualitzarConversions() {
         try {
-            PlataformaContacte plataforma = (PlataformaContacte) comboPlataforma.getSelectedItem();
-            Divisa divisa = (Divisa) comboDivisaSeleccionada.getSelectedItem();
+            PlataformaContacte plataforma = ComboBoxUI.obtenir(comboPlataforma);
+            Divisa divisa = ComboBoxUI.obtenir(comboDivisaSeleccionada);
 
-            if (plataforma == null || divisa == null || textPreuIntroduit.getText().isBlank()) {
-                textPreuEuros.setText("");
-                textPreuUSD.setText("");
-                textPreuMXN.setText("");
+            if (plataforma == null || divisa == null || CampTextUI.obtenirText(textPreuIntroduit).isBlank()) {
+                netejarConversions();
                 return;
             }
 
-            Client client = new Client();
-            client.setContacte(plataforma);
-            client.setDivisa(divisa);
-            client.setPreuIntroduit(new BigDecimal(textPreuIntroduit.getText()));
+            Client client = crearClientTemporal();
 
             Map<Divisa, BigDecimal> conversions = serveiPreu.ferConversions(client);
 
-            textPreuEuros.setText(conversions.get(Divisa.EURO).toString());
-            textPreuUSD.setText(conversions.get(Divisa.USD).toString());
-            textPreuMXN.setText(conversions.get(Divisa.MXN).toString());
+            mostrarConversions(conversions);
         } catch (Exception ex) {
-            textPreuEuros.setText("");
-            textPreuUSD.setText("");
-            textPreuMXN.setText("");
+            netejarConversions();
         }
     }
 
-    private void actualitzarTotalHores() {
-        PlataformaContacte plata = (PlataformaContacte) comboPlataforma.getSelectedItem();
+    private Client crearClientTemporal() {
+        Client client = new Client();
+        client.setContacte(ComboBoxUI.obtenir(comboPlataforma));
+        client.setDivisa(ComboBoxUI.obtenir(comboDivisaSeleccionada));
+        client.setPreuIntroduit(CampTextUI.obtenirBigDecimal(textPreuIntroduit));
 
-        if (plata == null || plata != PlataformaContacte.UPWORK) {
-            textPreuTotalHores.setText("");
+        return client;
+    }
+
+    private void mostrarConversions(Map<Divisa, BigDecimal> conversions) {
+        CampTextUI.establirValor(textPreuEuros, conversions.get(Divisa.EURO));
+        CampTextUI.establirValor(textPreuUSD, conversions.get(Divisa.USD));
+        CampTextUI.establirValor(textPreuMXN, conversions.get(Divisa.MXN));
+    }
+
+    private void netejarConversions() {
+        CampTextUI.netejar(
+                textPreuEuros,
+                textPreuUSD,
+                textPreuMXN
+        );
+    }
+
+    private void actualitzarTotalHores() {
+        PlataformaContacte plataforma = ComboBoxUI.obtenir(comboPlataforma);
+
+        if (plataforma != PlataformaContacte.UPWORK) {
+            netejarPreuTotalHores();
             return;
         }
 
         try {
-            int hores = Integer.parseInt(textNumHores.getText());
+            LocalDate dataFinal = CampTextUI.obtenirData(textDataFinal);
 
-            Divisa div = (Divisa) comboDivisaSeleccionada.getSelectedItem();
+            if (dataFinal == null) {
+                netejarPreuTotalHores();
+                return;
+            }
 
-            BigDecimal total = serveiPreu.calcularPreuTotalHores(hores, div);
+            int hores = CampTextUI.obtenirInteger(textNumHores);
+            Divisa divisa = ComboBoxUI.obtenir(comboDivisaSeleccionada);
 
-            textPreuTotalHores.setText(total.toString());
+            if (divisa == null || hores <= 0) {
+                netejarPreuTotalHores();
+                return;
+            }
+
+            BigDecimal total = serveiPreu.calcularPreuTotalHores(hores, divisa);
+
+            CampTextUI.establirValor(textPreuTotalHores, total);
         } catch (Exception ignored) {
-
+            netejarPreuTotalHores();
         }
     }
 
+    private void netejarPreuTotalHores() {
+        CampTextUI.netejar(textPreuTotalHores);
+    }
+
     private void validarNom() {
-        if (textNomClient.getText().isBlank()) {
+        String nom = CampTextUI.obtenirText(textNomClient);
+
+        if (nom.isBlank()) {
             throw new NomInvalidException("Has d'introduir el nom del client");
         }
     }
 
     private void validarSelectors() {
-        if (comboPlataforma.getSelectedItem() == null) {
-            throw new PlataformaNulaException("Has de seleccionar la plataforma de contacte");
-        }
-
-        if (comboServeiSolicitat.getSelectedItem() == null) {
-            throw new ServeiInvalidException("Has de seleccionar el servei que ha sol·licitat el client");
-        }
-
-
-        if (comboDivisaSeleccionada.getSelectedItem() == null) {
-            throw new DivisaNoValidaException("Selecciona la divisa amb la que treballes amb el client");
-        }
-
-        if (comboPais.getSelectedItem() == null) {
-            throw new PaisNoValidException("Selecciona un país");
-        }
-
-        if (comboEstatComanda.getSelectedItem() == null) {
-            throw new EstatInvalidException("Selecciona l'estat de la comanda");
-        }
+        ComboBoxUI.validar(comboPlataforma, new PlataformaNulaException("Has de seleccionar la plataforma"));
+        ComboBoxUI.validar(comboServeiSolicitat, new ServeiInvalidException("Has de seleccionar el servei"));
+        ComboBoxUI.validar(comboDivisaSeleccionada, new DivisaNoValidaException("Has de seleccionar la divisa"));
+        ComboBoxUI.validar(comboPais,new PaisNoValidException("Has de seleccionar el país"));
+        ComboBoxUI.validar(comboEstatComanda, new EstatInvalidException("Has de seleccionar l'estat de la comanda"));
     }
-
 
     private void validarImport() {
 
-        PlataformaContacte plataforma = (PlataformaContacte) comboPlataforma.getSelectedItem();
+        PlataformaContacte plataforma = ComboBoxUI.obtenir(comboPlataforma);
 
         if (plataforma == PlataformaContacte.UPWORK) {
             validarHores();
@@ -386,98 +356,129 @@ public class PanellFormulariClient extends JPanel {
     }
 
     private void validarDates() {
-        parseData(textDataRebuda.getText(), "La data de rebuda és invàlida");
-        parseData(textDataPrevista.getText(), "La data d'entrega prevista és invàlida");
-
-        if (!textDataFinal.getText().isBlank()) {
-            parseData(textDataFinal.getText(), "La data final és invàlida");
-        }
+        CampTextUI.obtenirData(textDataRebuda);
+        CampTextUI.obtenirData(textDataPrevista);
+        CampTextUI.obtenirData(textDataFinal);
     }
 
     //Nous mètodes per assignar dades
     private void assignarDadesBasiques(Client client) {
         client.setNomClient(textNomClient.getText().trim());
-        client.setContacte((PlataformaContacte) comboPlataforma.getSelectedItem());
-        client.setServeiSolicitat((String) comboServeiSolicitat.getSelectedItem());
-        client.setDivisa((Divisa) comboDivisaSeleccionada.getSelectedItem());
-        client.setPais((Pais) comboPais.getSelectedItem());
-        client.setEstat((EstatComanda) comboEstatComanda.getSelectedItem());
+        client.setContacte(ComboBoxUI.obtenir(comboPlataforma));
+        client.setServeiSolicitat(ComboBoxUI.obtenir(comboServeiSolicitat));
+        client.setDivisa(ComboBoxUI.obtenir(comboDivisaSeleccionada));
+        client.setPais(ComboBoxUI.obtenir(comboPais));
+        client.setEstat(ComboBoxUI.obtenir(comboEstatComanda));
     }
 
     private void assignarPreus(Client client) {
-        BigDecimal preuIntroduit = BigDecimal.ZERO;
+        PlataformaContacte plataforma = ComboBoxUI.obtenir(comboPlataforma);
 
-        if (!textPreuIntroduit.getText().isBlank()) {
-            preuIntroduit = new BigDecimal(textPreuIntroduit.getText().trim());
+        if (plataforma == PlataformaContacte.UPWORK) {
+            client.setPreuIntroduit(BigDecimal.ZERO);
+
+            if (!hiHaDataEntregaFinal()) {
+                client.setNumHoresTreballades(0);
+                return;
+            }
+
+            String textHores = CampTextUI.obtenirText(textNumHores);
+
+            if (textHores.isBlank()) {
+                client.setNumHoresTreballades(0);
+            } else {
+                client.setNumHoresTreballades(
+                        CampTextUI.obtenirInteger(textNumHores)
+                );
+            }
+            return;
         }
 
-        client.setPreuIntroduit(preuIntroduit);
+        String textPreu = CampTextUI.obtenirText(textPreuIntroduit);
 
-        int hores = 0;
-
-        if (!textNumHores.getText().isBlank()) {
-            hores = Integer.parseInt(textNumHores.getText().trim());
+        if (textPreu.isBlank()) {
+            client.setPreuIntroduit(BigDecimal.ZERO);
+        } else {
+            client.setPreuIntroduit(CampTextUI.obtenirBigDecimal(textPreuIntroduit));
         }
-
-        client.setNumHoresTreballades(hores);
-
-        BigDecimal preuTotal = BigDecimal.ZERO;
-
-        if (!textPreuTotalHores.getText().isBlank()) {
-            preuTotal = new BigDecimal(textPreuTotalHores.getText().trim());
-        }
-
-        client.setPreuTotalHores(preuTotal);
+        client.setNumHoresTreballades(0);
     }
 
     private void asignarDates(Client client) {
-        client.setDataRebuda(LocalDate.parse(textDataRebuda.getText().trim()));
-
-        client.setDataEntregaPrevista(LocalDate.parse(textDataPrevista.getText().trim()));
-
-        if (!textDataFinal.getText().isBlank()) {
-            client.setDataEntregaFinal(LocalDate.parse(textDataFinal.getText().trim()));
-        } else {
-            client.setDataEntregaFinal(null);
-        }
+        client.setDataRebuda(CampTextUI.obtenirData(textDataRebuda));
+        client.setDataEntregaPrevista(CampTextUI.obtenirData(textDataPrevista));
+        client.setDataEntregaFinal(CampTextUI.obtenirData(textDataFinal));
     }
 
     private void assignarConversions(Client client) {
+        boolean cancelada = client.getEstat() == EstatComanda.CANCELADA;
+        boolean plataformaSenseData =
+                (client.getContacte() == PlataformaContacte.UPWORK ||
+                        client.getContacte() == PlataformaContacte.FIVERR ||
+                        client.getContacte() == PlataformaContacte.WALLAPOP)
+                        && client.getDataEntregaFinal() == null;
+
+        if (cancelada || plataformaSenseData) {
+            client.setPreuEuros(BigDecimal.ZERO);
+            client.setPreuUSD(BigDecimal.ZERO);
+            client.setPreuMXN(BigDecimal.ZERO);
+            client.setPreuTotalHores(BigDecimal.ZERO);
+            return;
+        }
+
         Map<Divisa, BigDecimal> conversions = serveiPreu.ferConversions(client);
 
         client.setPreuEuros(conversions.get(Divisa.EURO));
         client.setPreuUSD(conversions.get(Divisa.USD));
         client.setPreuMXN(conversions.get(Divisa.MXN));
-
-        if (client.getContacte() == PlataformaContacte.UPWORK) {
-            client.setPreuIntroduit(BigDecimal.ZERO);
-        }
     }
 
     private void actualitzarVisibilitatUpwork() {
-        PlataformaContacte plata = (PlataformaContacte) comboPlataforma.getSelectedItem();
+        PlataformaContacte plataforma = ComboBoxUI.obtenir(comboPlataforma);
 
-        boolean upwork = plata == PlataformaContacte.UPWORK;
+        boolean upwork = plataforma == PlataformaContacte.UPWORK;
 
-        textNumHores.setEnabled(upwork);
-        textPreuTotalHores.setEnabled(upwork);
+        CampTextUI.habilitar(upwork, textNumHores, textPreuTotalHores);
     }
 
     private void actualitzarCampsPreuHores() {
-        PlataformaContacte plataforma = (PlataformaContacte) comboPlataforma.getSelectedItem();
+        PlataformaContacte plataforma = ComboBoxUI.obtenir(comboPlataforma);
 
-        boolean plataformaSeleccionada = plataforma != null;
         boolean upwork = plataforma == PlataformaContacte.UPWORK;
-        boolean entregat = !textDataFinal.getText().isBlank();
+        boolean preuEditable =
+                plataforma == PlataformaContacte.WALLAPOP ||
+                plataforma == PlataformaContacte.FIVERR;
 
-        configurarCamp(textPreuIntroduit, plataformaSeleccionada && !upwork);
-        configurarCamp(textNumHores, plataformaSeleccionada && upwork && entregat);
+        boolean teDataFinal = false;
+
+        try {
+            teDataFinal = CampTextUI.obtenirData(textDataFinal) != null;
+        } catch (Exception ignored) {
+
+        }
+
+        CampTextUI.configurarCamp(textPreuIntroduit, preuEditable);
+
+        CampTextUI.configurarCamp(
+                textNumHores,
+                upwork && teDataFinal
+        );
+
+        CampTextUI.configurarCamp(
+                textPreuTotalHores,
+                false
+        );
+
+        CampTextUI.configurarCamp(textPreuTotalHores, false);
 
         if (upwork){
-            textPreuIntroduit.setText("");
+            CampTextUI.netejar(textPreuIntroduit);
+
+            if (!teDataFinal) {
+                CampTextUI.netejar(textNumHores, textPreuTotalHores);
+            }
         } else {
-            textNumHores.setText("");
-            textPreuTotalHores.setText("");
+            CampTextUI.netejar(textNumHores, textPreuTotalHores);
         }
     }
 
@@ -497,59 +498,35 @@ public class PanellFormulariClient extends JPanel {
     }
 
     private void validarHores() {
-        EstatComanda estat = (EstatComanda) comboEstatComanda.getSelectedItem();
+        EstatComanda estat = ComboBoxUI.obtenir(comboEstatComanda);
 
         if (estat != EstatComanda.ENTREGADA) {
             return;
         }
 
-        try {
-            int hores = Integer.parseInt(textNumHores.getText().trim());
+        int hores = CampTextUI.obtenirInteger(textNumHores);
 
-            if (hores <= 0) {
-                throw new QuantitatInvalidaException("Has d'introduir un número superior a zero");
-            }
-        } catch (NumberFormatException ex) {
-            throw new QuantitatInvalidaException("Les hores tenen un format invàlid");
+        if (hores <= 0) {
+            throw new QuantitatInvalidaException("Has d'introduir un número superior a zero");
         }
     }
 
     private void validarPreu() {
-        try {
-            BigDecimal preu = new BigDecimal(textPreuIntroduit.getText().trim());
+        EstatComanda estat = ComboBoxUI.obtenir(comboEstatComanda);
+        String textPreu = CampTextUI.obtenirText(textPreuIntroduit);
 
-            if (preu.compareTo(BigDecimal.ZERO) <= 0) {
-                throw new QuantitatInvalidaException("El preu ha de ser major a zero");
-            }
-        } catch (NumberFormatException ex) {
-            throw new QuantitatInvalidaException("El preu té un format invàlid");
+        if (estat == EstatComanda.CANCELADA && textPreu.isBlank()) {
+            return;
+        }
+
+        BigDecimal preu = CampTextUI.obtenirBigDecimal(textPreuIntroduit);
+
+        if (preu.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new QuantitatInvalidaException("El preu ha de ser major a zero");
         }
     }
 
-    private LocalDate parseData(String text, String missatge) {
-        try {
-            return LocalDate.parse(text.trim());
-        } catch (Exception ex) {
-            throw new DataInvalidaException(missatge);
-        }
-    }
-
-    private DocumentListener crearDocumentListener(Runnable accio) {
-        return new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                accio.run();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                accio.run();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                accio.run();
-            }
-        };
+    private boolean hiHaDataEntregaFinal() {
+        return !CampTextUI.obtenirText(textDataFinal).isBlank();
     }
 }

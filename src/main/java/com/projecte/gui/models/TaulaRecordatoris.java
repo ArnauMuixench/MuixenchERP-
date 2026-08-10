@@ -40,7 +40,7 @@ public class TaulaRecordatoris extends AbstractTableModel {
 
     @Override
     public Object getValueAt(int fila, int columna) {
-        Recordatori recordatori = dades.get(fila);
+        Recordatori recordatori = getRecordatoriAt(fila);
 
         return switch (columna) {
             case COL_PRIORITAT -> recordatori.getPrioritat();
@@ -55,6 +55,7 @@ public class TaulaRecordatoris extends AbstractTableModel {
     @Override
     public Class<?> getColumnClass(int columna) {
         return switch (columna) {
+            case COL_PRIORITAT, COL_CLIENT, COL_DATA, COL_MISSATGE -> String.class;
             case COL_DIES -> Long.class;
             default -> Object.class;
         };
@@ -76,15 +77,11 @@ public class TaulaRecordatoris extends AbstractTableModel {
     }
 
     public Recordatori getRecordatoriAt(int fila) {
-        if (fila < 0 || fila >= dades.size()) {
-            return null;
-        }
-
         return dades.get(fila);
     }
 
     public List<Recordatori> getRecordatoris() {
-        return dades;
+        return List.copyOf(dades);
     }
 
     public int ampladaColumna(int columna) {

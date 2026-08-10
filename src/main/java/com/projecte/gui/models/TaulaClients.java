@@ -8,6 +8,12 @@ import java.util.List;
 public class TaulaClients extends AbstractTableModel{
     private final List<Client> dades;
 
+    private static final String[] COLUMNES = {
+            "ID", "Nom client", "Plataforma", "Servei", "País",
+            "Preu (€)", "Preu (US$)", "Preu (MX$)", "Hores",
+            "Total hores", "Rebuda", "Prevista", "Entrega", "Estat"
+    };
+
     private static final int COL_ID = 0;
     private static final int COL_NOM = 1;
     private static final int COL_PLATAFORMA = 2;
@@ -22,12 +28,6 @@ public class TaulaClients extends AbstractTableModel{
     private static final int COL_PREVISTA = 11;
     private static final int COL_ENTREGA = 12;
     private static final int COL_ESTAT = 13;
-
-    private final String[] COLUMNES = {
-            "ID", "Nom client", "Plataforma", "Servei", "País",
-            "Preu (€)", "Preu (US$)", "Preu (MX$)", "Hores",
-            "Total hores", "Rebuda", "Prevista", "Entrega", "Estat"
-    };
 
     public TaulaClients(List<Client> dades) {
         this.dades = dades;
@@ -93,7 +93,7 @@ public class TaulaClients extends AbstractTableModel{
     }
 
     @Override
-    public boolean isCellEditable(int rowIndex, int columnIndex) {
+    public boolean isCellEditable(int fila, int columna) {
         return false;
     }
 

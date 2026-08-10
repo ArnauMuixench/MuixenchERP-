@@ -58,6 +58,10 @@ public class ServeiRecordatoris {
         return !obtenirRecordatoris().isEmpty();
     }
 
+    public int quantitatPendents() {
+        return comptarRecordatoris();
+    }
+
     public int comptarRecordatoris() {
         return obtenirRecordatoris().size();
     }

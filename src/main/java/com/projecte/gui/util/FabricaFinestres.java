@@ -1,4 +1,4 @@
-package com.projecte.gui.tema.apis;
+package com.projecte.gui.util;
 
 import com.projecte.configuracio.servei.*;
 import com.projecte.gui.configuracio.FinestraConfiguracio;
@@ -11,7 +11,6 @@ import com.projecte.gui.principal.PanellCerca;
 import com.projecte.gui.principal.PanellFormulariClient;
 import com.projecte.gui.principal.PanellTaulaClients;
 import com.projecte.gui.recordatoris.FinestraRecordatoris;
-import com.projecte.gui.util.Navegador;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -23,6 +22,7 @@ public class FabricaFinestres {
     private final ServeiEstadistiques serveiEstadistiques;
     private final ServeiSessioUsuari serveiSessioUsuari;
     private final ServeiPermissos serveiPermissos;
+    private final ServeiDashboard serveiDashboard;
 
     public FabricaFinestres(
             ServeiClient serveiClient,
@@ -31,7 +31,8 @@ public class FabricaFinestres {
             ServeiPreu serveiPreu,
             ServeiEstadistiques serveiEstadistiques,
             ServeiSessioUsuari serveiSessioUsuari,
-            ServeiPermissos serveiPermissos
+            ServeiPermissos serveiPermissos,
+            ServeiDashboard serveiDashboard
     ) {
         this.serveiClient = serveiClient;
         this.serveiUsuari = serveiUsuari;
@@ -40,6 +41,7 @@ public class FabricaFinestres {
         this.serveiEstadistiques = serveiEstadistiques;
         this.serveiSessioUsuari = serveiSessioUsuari;
         this.serveiPermissos = serveiPermissos;
+        this.serveiDashboard = serveiDashboard;
     }
 
     public FinestraLogin crearLogin(Navegador navegador) {
@@ -59,7 +61,7 @@ public class FabricaFinestres {
         PanellTaulaClients taula = new PanellTaulaClients();
         PanellCerca cerca = new PanellCerca();
 
-        return new FinestraPrincipal(serveiClient, serveiRecordatoris, serveiSessioUsuari, formulari, taula, cerca, navegador);
+        return new FinestraPrincipal(serveiClient, serveiRecordatoris, serveiSessioUsuari, formulari, taula, cerca, navegador, serveiDashboard, serveiEstadistiques);
     }
 
     public FinestraConfiguracio crearConfiguracio(FinestraPrincipal principal, Navegador navegador) {

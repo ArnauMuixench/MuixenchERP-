@@ -1,6 +1,5 @@
 package com.projecte.configuracio.servei;
 
-import com.projecte.classes.Usuari;
 import com.projecte.classes.enums.usu.Rol;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +12,10 @@ public class ServeiPermissos {
     }
 
     public boolean esAdmin() {
-        Usuari usuari = serveiSessioUsuari.obtenirUsuariActual();
-        return usuari != null && usuari.getRol() == Rol.ADMINISTRADOR;
+        return serveiSessioUsuari.teRol(Rol.ADMINISTRADOR);
+    }
+
+    public boolean potGestionarUsuaris() {
+        return esAdmin();
     }
 }

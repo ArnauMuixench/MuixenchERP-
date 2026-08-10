@@ -51,10 +51,13 @@ public class ServeiPreu {
         validarDadesClient(client);
 
         if (treballaPerHores(client)) {
-            return calcularPreuTotalHores(
+            BigDecimal preu =  calcularPreuTotalHores(
                     client.getNumHoresTreballades(),
                     client.getDivisa()
             );
+            client.setPreuTotalHores(preu);
+
+            return preu;
         }
 
         return client.getPreuIntroduit();

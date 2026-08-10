@@ -28,19 +28,31 @@ public final class ColorsUI {
 
     //Colors de la UI
     public static final Color BORDA = new Color(220, 220, 220);
+    public static final Color BORDA_SUAU = new Color(204, 204, 204);
 
-    //Colors prioritat comandes
+    //Colors prioritat comandes i dashboard
     public static final Color ENTREGA_ENDARRERIDA = new Color(234, 29, 29);
     public static final Color ENTREGA_AVUI = new Color(193, 62, 10);
+    public static final Color ENTREGA_SETMANA = new Color(255, 206, 7);
     public static final Color ENTREGA_MENYS_TRES_DIES = new Color(216, 227, 15);
     public static final Color ENTREGA_MES_TRES_DIES = new Color(23, 35, 198);
     public static final Color ENTREGA_A_TEMPS = new Color(71, 177, 40);
-    public static final Color ENTREGA_TARD = new Color(142, 0, 0);
+    public static final Color ENTREGA_TARD = new Color(0, 0, 0);
+    public static final Color TOT_BE = new Color(53, 133, 11);
+    public static final Color AVIS = new Color(197, 207, 39);
+    public static final Color ERROR = new Color(234, 30,33);
+    public static final Color INFO = new Color(18, 0, 255);
+    public static final Color TEXT_PRINCIPAL = new Color(101, 108, 186);
+    public static final Color TEXT_SECUNDARI = new Color(70, 108, 11);
 
     //Colors estat comandes
-    public static final Color CANCELADA = new Color(0, 0, 0);
+    public static final Color CANCELADA = new Color(189, 0, 0);
     public static final Color PENDENT = new Color(184, 165, 59);
     public static final Color ENTREGADA = new Color(57, 103, 25);
+
+    public static final Color BENEFICIS = new Color(0, 255, 224, 255);
+
+    public static final Color COLOR_PRIMARI_SCROLL = new Color(255, 255, 255);
 
     private ColorsUI() {};
 }

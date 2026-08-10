@@ -2,15 +2,16 @@ package com.projecte.gui.principal;
 
 import com.projecte.classes.Client;
 import com.projecte.gui.models.TaulaClients;
-import com.projecte.gui.render.RenderEstatComanda;
-import com.projecte.gui.tema.apis.ColorsUI;
-import com.projecte.gui.render.RendererPrioritatComanda;
-import com.projecte.gui.render.RenderPreu;
+import com.projecte.gui.tema.apis.Panells;
+import com.projecte.gui.tema.components.compostos.PanellUI;
+import com.projecte.gui.tema.components.compostos.TaulaUI;
+import com.projecte.gui.tema.render.RenderEstatComanda;
+import com.projecte.gui.tema.render.RendererPrioritatComanda;
+import com.projecte.gui.tema.render.RenderPreu;
 import lombok.Getter;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.TableCellRenderer;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,37 +34,18 @@ public class PanellTaulaClients extends JPanel {
         prioritatComanda = new RendererPrioritatComanda(model);
 
         configurarLayout();
-        configurarColumnes();
+        TaulaUI.configurarTaula(taula);
+        TaulaUI.configurarAmplades(taula, AMPLADES);
         configurarRenderers();
-        configurarTaula();
     }
 
     private void configurarLayout() {
         setLayout(new BorderLayout());
 
-        JScrollPane scroll = new JScrollPane(taula);
-
-        add(scroll, BorderLayout.CENTER);
+        add(Panells.scroll(taula), BorderLayout.CENTER);
     }
 
-    private void configurarTaula() {
-        taula.setAutoCreateRowSorter(true);
-
-        taula.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        taula.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
-
-        taula.setRowHeight(30);
-
-        taula.setShowHorizontalLines(true);
-        taula.setShowVerticalLines(false);
-
-        taula.getTableHeader().setReorderingAllowed(false);
-
-        taula.setSelectionBackground(ColorsUI.PRIMARI);
-        taula.setSelectionForeground(ColorsUI.TEXT_CLAR);
-    }
-
-    public void carregarClients(List<Client> clients) {
+    public void actualitzar(List<Client> clients) {
         model.actualitzar(clients);
     }
 
@@ -87,25 +69,13 @@ public class PanellTaulaClients extends JPanel {
         return taula.getSelectedRow() != -1;
     }
 
-    private void configurarColumnes() {
-        for (int i = 0; i < AMPLADES.length; i++) {
-            taula.getColumnModel().getColumn(i).setPreferredWidth(AMPLADES[i]);
-        }
-    }
-
     private void configurarRenderers() {
         DefaultTableCellRenderer centre = new DefaultTableCellRenderer();
         centre.setHorizontalAlignment(SwingConstants.CENTER);
 
-        aplicarRenderer(renderPreu, 5, 6, 7);
-        aplicarRenderer(estatComanda, 0, 13);
-        aplicarRenderer(centre, 9, 10, 11, 12);
-        aplicarRenderer(prioritatComanda, 2);
-    }
-
-    private void aplicarRenderer(TableCellRenderer renderer, int... columnes) {
-        for (int columna : columnes) {
-            taula.getColumnModel().getColumn(columna).setCellRenderer(renderer);
-        }
+        TaulaUI.aplicarRenderer(taula, renderPreu, 5, 6, 7);
+        TaulaUI.aplicarRenderer(taula, estatComanda, 0, 13);
+        TaulaUI.aplicarRenderer(taula, centre, 9, 10, 11, 12);
+        TaulaUI.aplicarRenderer(taula, prioritatComanda, 2);
     }
 }

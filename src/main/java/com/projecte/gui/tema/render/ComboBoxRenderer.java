@@ -1,4 +1,4 @@
-package com.projecte.gui.render;
+package com.projecte.gui.tema.render;
 
 import javax.swing.*;
 import java.awt.*;

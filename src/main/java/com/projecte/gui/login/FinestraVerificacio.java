@@ -1,11 +1,10 @@
 package com.projecte.gui.login;
 
 import com.projecte.configuracio.servei.ServeiUsuari;
-import com.projecte.gui.tema.apis.Botons;
+import com.projecte.gui.tema.apis.*;
 import com.projecte.gui.tema.PlaceHolderTextField;
-import com.projecte.gui.tema.apis.GridBagConstraintsUtil;
-import com.projecte.gui.tema.apis.Panells;
-import com.projecte.gui.tema.apis.TemaUI;
+import com.projecte.gui.tema.components.compostos.DialegsUI;
+import com.projecte.gui.tema.components.compostos.FormulariUI;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
@@ -46,10 +45,10 @@ public class FinestraVerificacio extends JFrame{
         textTokenGenerat.selectAll();
         textTokenGenerat.setCaretPosition(0);
         copiarToken(false);
-        JOptionPane.showMessageDialog(this, """
+        DialegsUI.info(this, """
                 El token ja s'ha copiat al porta-retalls automàticament.
                 
-                Només cal que l'enganxis al camp inferior""", "Informació", JOptionPane.INFORMATION_MESSAGE);
+                Només cal que l'enganxis al camp inferior""");
     }
 
     private void inicialitzarComponents() {
@@ -75,7 +74,7 @@ public class FinestraVerificacio extends JFrame{
 
         TemaUI.aplicarFrame(this);
 
-        setSize(650, 350);
+        setSize(MidesUI.FINESTRA_MOLT_PETITA);
 
         setLocationRelativeTo(null);
 
@@ -85,7 +84,7 @@ public class FinestraVerificacio extends JFrame{
     private void configurarLayout() {
         JPanel capsalera = Panells.capsalera(titol, subtitol);
 
-        JPanel panellPrincipal = Panells.formulari();
+        JPanel panellPrincipal = Panells.crearFormulari();
 
         GridBagConstraints gbc = GridBagConstraintsUtil.crear(new Insets(10, 10, 10, 10));
 
@@ -104,20 +103,18 @@ public class FinestraVerificacio extends JFrame{
         info.setHorizontalAlignment(SwingConstants.CENTER);
         panellPrincipal.add(info, GridBagConstraintsUtil.posicio(gbc, fila++));
 
-        panellPrincipal.add(textTokenGenerat, GridBagConstraintsUtil.posicio(gbc, fila++));
-
-        panellPrincipal.add(botoCopiar, GridBagConstraintsUtil.posicio(gbc, fila++));
-
-        panellPrincipal.add(TemaUI.crearEtiqueta("Enganxa aquí el token"), GridBagConstraintsUtil.posicio(gbc, fila++));
-
-        panellPrincipal.add(textTokenIntroduit, GridBagConstraintsUtil.posicio(gbc, fila++));
+        FormulariUI.afegirFila(panellPrincipal, gbc, fila++, "Token:", textTokenGenerat);
+        panellPrincipal.add(botoCopiar, GridBagConstraintsUtil.posicio(gbc, 1, fila++));
+        FormulariUI.afegirFila(panellPrincipal, gbc, fila++, "Enganxa aquí el token:", textTokenIntroduit);
 
         JPanel panellBotons = Panells.botonsFlow(botoVerificar, botoIniciSessio);
 
         panellPrincipal.add(panellBotons, GridBagConstraintsUtil.posicio(gbc, fila));
 
+        JPanel contenidorFormulari = Panells.crearContenidorCentrat(panellPrincipal);
+
         add(capsalera, BorderLayout.NORTH);
-        add(panellPrincipal, BorderLayout.CENTER);
+        add(contenidorFormulari, BorderLayout.CENTER);
     }
 
     private void configurarEvents() {
@@ -134,29 +131,33 @@ public class FinestraVerificacio extends JFrame{
         Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
 
         if (mostrarMissatge) {
-            JOptionPane.showMessageDialog(this, "Token copiat al porta-retalls");
+            DialegsUI.info(this, "Token copiat al porta-retalls");
         }
     }
 
     private void verificar() {
         try {
-            String token = textTokenIntroduit.getText().trim();
+            String token = obtenirToken();
 
             if (token.isBlank()) {
-                JOptionPane.showMessageDialog(this, "Has d'introduir el token per a verificar el teu compte", "Error", JOptionPane.ERROR_MESSAGE);
+                DialegsUI.avis(this, "Has d'introduir el token, per a verificar el teu compte");
                 return;
             }
 
             serveiUsuari.verificarToken(token);
 
-            JOptionPane.showMessageDialog(this, "El teu compte s'ha verificat correctament.\nJa pots iniciar sessió", "Compte verificat", JOptionPane.INFORMATION_MESSAGE);
+            DialegsUI.info(this, "El teu compte s'ha verificat correctament!\nJa pots iniciar sessió");
 
-                navegador.obrirLogin();
-                dispose();
+            navegador.obrirLogin();
+            dispose();
 
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            DialegsUI.error(this, ex.getMessage());
         }
+    }
+
+    private String obtenirToken() {
+        return textTokenIntroduit.getText().trim();
     }
 
     private void tornarLogin() {

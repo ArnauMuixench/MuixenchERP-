@@ -1,6 +1,7 @@
 package com.projecte.gui.estadistiques;
 
 import com.projecte.configuracio.servei.ServeiEstadistiques;
+import com.projecte.gui.tema.apis.MidesUI;
 import com.projecte.gui.tema.apis.Panells;
 import com.projecte.gui.tema.apis.Taules;
 import com.projecte.gui.tema.apis.TemaUI;
@@ -14,16 +15,12 @@ import java.awt.event.WindowEvent;
 public class FinestraEstadistiques extends JFrame {
     private PanellEstadistiques estadistiques;
 
-    //private final ServeiBenefici serveiBenefici;
     private final ServeiEstadistiques serveiEstadistiques;
     private final Navegador navegador;
 
     public FinestraEstadistiques(ServeiEstadistiques serveiEstadistiques, Navegador navegador) {
         this.serveiEstadistiques = serveiEstadistiques;
         this.navegador = navegador;
-
-        //this.serveiBenefici = serveiBenefici;
-
 
         inicialitzarComponents();
         configurarFinestra();
@@ -40,7 +37,7 @@ public class FinestraEstadistiques extends JFrame {
 
     private void configurarFinestra() {
         setTitle("MUIXENCH ERP - Estadístiques");
-        setSize(1200, 700);
+        setSize(MidesUI.FINESTRA_MITJANA);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         addWindowFocusListener(new WindowAdapter() {

@@ -1,18 +1,26 @@
 package com.projecte.gui.principal;
 
 import com.projecte.classes.Client;
+import com.projecte.classes.enums.cli.EstatComanda;
 import com.projecte.configuracio.dialogs.Dialogs;
-import com.projecte.configuracio.servei.ServeiClient;
-import com.projecte.configuracio.servei.ServeiRecordatoris;
-import com.projecte.configuracio.servei.ServeiSessioUsuari;
+import com.projecte.configuracio.servei.*;
+import com.projecte.configuracio.servei.filtres.FiltreClient;
+import com.projecte.gui.dashboard.PanellDashboard;
+import com.projecte.gui.estadistiques.PanellEstadistiques;
 import com.projecte.gui.recordatoris.DialogRecordatoris;
+import com.projecte.gui.recordatoris.PanellRecordatoris;
 import com.projecte.gui.tema.apis.Botons;
+import com.projecte.gui.tema.apis.MidesUI;
+import com.projecte.gui.tema.apis.Panells;
 import com.projecte.gui.tema.apis.TemaUI;
+import com.projecte.gui.tema.components.basics.BarraEinesUI;
+import com.projecte.gui.tema.components.basics.BarraEstatUI;
+import com.projecte.gui.tema.components.compostos.PanellDividitUI;
+import com.projecte.gui.tema.components.compostos.PanellUI;
+import com.projecte.gui.tema.components.compostos.PestanyesUI;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.util.List;
 
@@ -24,9 +32,17 @@ public class FinestraPrincipal extends JFrame {
     private final PanellFormulariClient panellFormulariClient;
     private final Navegador navegador;
     private final ServeiSessioUsuari serveiSessioUsuari;
+    private final ServeiDashboard serveiDashboard;
+    private final ServeiEstadistiques serveiEstadistiques;
 
     //Implementar ServeiBenefici a futur
     //private final ServeiBenefici serveiBenefici;
+
+    private PestanyesUI pestanyes;
+
+    private PanellDashboard panellDashboard;
+    private PanellEstadistiques panellEstadistiques;
+    private PanellRecordatoris panellRecordatoris;
 
     private JButton botoNou;
     private JButton botoDesar;
@@ -34,13 +50,15 @@ public class FinestraPrincipal extends JFrame {
     private JButton botoEliminar;
     private JButton botoConfiguracio;
     private JButton botoTancarSessio;
-    private JButton botoEstadistiques;
 
     private Timer temporitzador;
 
-    private JToolBar barraEines;
+    private BarraEinesUI barraEines;
+    private BarraEstatUI barraEstat;
 
-    public FinestraPrincipal(ServeiClient serveiClient, ServeiRecordatoris serveiRecordatoris, ServeiSessioUsuari serveiSessioUsuari, PanellFormulariClient panellFormulariClient, PanellTaulaClients panellTaulaClients, PanellCerca panellCerca, Navegador navegador) {
+    private int indexRecordatoris;
+
+    public FinestraPrincipal(ServeiClient serveiClient, ServeiRecordatoris serveiRecordatoris, ServeiSessioUsuari serveiSessioUsuari, PanellFormulariClient panellFormulariClient, PanellTaulaClients panellTaulaClients, PanellCerca panellCerca, Navegador navegador, ServeiDashboard serveiDashboard, ServeiEstadistiques serveiEstadistiques) {
         this.serveiClient = serveiClient;
         this.serveiRecordatoris = serveiRecordatoris;
         this.panellFormulariClient = panellFormulariClient;
@@ -49,19 +67,23 @@ public class FinestraPrincipal extends JFrame {
         //this.serveiBenefici = serveiBenefici;
         this.serveiSessioUsuari = serveiSessioUsuari;
         this.navegador = navegador;
+        this.serveiDashboard = serveiDashboard;
+        this.serveiEstadistiques = serveiEstadistiques;
 
         inicialitzarComponents();
         configurarFinestra();
         configurarBarraEines();
+        configurarPestanyes();
         configurarLayout();
         configurarEvents();
+        configurarBarraEstat();
 
-        configurarCercaTempsReal();
+        panellCerca.afegirListenerCanvis(this::reiniciarTemporitzador);
         configurarTemporitzadorCerca();
 
         carregarClients();
 
-        comprovarRecordatoris();
+        actualitzarPestanyaRecordatoris();
 
         navegador.registrarPrincipal(this);
 
@@ -70,7 +92,14 @@ public class FinestraPrincipal extends JFrame {
         setVisible(true);
     }
 
+    //Configuració principal de la finestra
     private void inicialitzarComponents() {
+        panellDashboard = new PanellDashboard(serveiDashboard);
+        panellEstadistiques = new PanellEstadistiques(serveiEstadistiques);
+        panellRecordatoris = new PanellRecordatoris(serveiRecordatoris);
+        pestanyes = new PestanyesUI();
+        barraEstat = new BarraEstatUI();
+
         inicialitzarBotons();
     }
 
@@ -80,14 +109,13 @@ public class FinestraPrincipal extends JFrame {
         botoModificar = Botons.botoSecundari("Modificar", "modificar.png");
         botoEliminar = Botons.botoPerillos("Eliminar", "eliminar.png");
         botoTancarSessio = Botons.botoPerillos("Tancar la sessió", "tancarSessio.png");
-        botoEstadistiques = Botons.botoSecundari("Estadístiques", "estadistiques.png");
         botoConfiguracio = Botons.botoSecundari("Configuració", "configuracio.png");
     }
 
     private void configurarFinestra() {
         setTitle("MUIXENCH ERP - " + serveiSessioUsuari.obtenirUsuariActual().getNomUsuari());
 
-        setSize(1400, 800);
+        setSize(MidesUI.FINESTRA_GRAN);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
@@ -97,12 +125,18 @@ public class FinestraPrincipal extends JFrame {
     private void configurarLayout() {
         setLayout(new BorderLayout());
 
-        add(crearPanellNord(), BorderLayout.NORTH);
-        add(crearPanellDividit(), BorderLayout.CENTER);
+        add(barraEines, BorderLayout.NORTH);
+        add(pestanyes, BorderLayout.CENTER);
+        add(barraEstat, BorderLayout.SOUTH);
     }
 
+    //Creació de components
     private JSplitPane crearPanellDividit() {
-        JSplitPane dividit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, panellTaulaClients, panellFormulariClient);
+        JScrollPane scrollFormulari = Panells.scroll(panellFormulariClient);
+        scrollFormulari.setBorder(null);
+        scrollFormulari.getVerticalScrollBar().setUnitIncrement(16);
+
+        JSplitPane dividit = PanellDividitUI.horitzontal(panellTaulaClients, scrollFormulari);
 
         dividit.setDividerLocation(850);
         dividit.setResizeWeight(0.60);
@@ -110,15 +144,28 @@ public class FinestraPrincipal extends JFrame {
         return dividit;
     }
 
-    private JPanel crearPanellNord() {
+    private JPanel crearPanellClients() {
         JPanel panell = new JPanel(new BorderLayout());
 
-        panell.add(barraEines, BorderLayout.NORTH);
-        panell.add(panellCerca, BorderLayout.SOUTH);
+        panell.add(panellCerca, BorderLayout.NORTH);
+        panell.add(crearPanellDividit(), BorderLayout.CENTER);
 
         return panell;
     }
 
+    private JPanel crearPanellDashboard() {
+        return Panells.ambBorderLayout(panellDashboard);
+    }
+
+    private JPanel crearPanellEstadistiques() {
+        return Panells.ambBorderLayout(panellEstadistiques);
+    }
+
+    private JPanel crearPanellRecordatoris() {
+        return Panells.ambBorderLayout(panellRecordatoris);
+    }
+
+    //Configuracions
     private void configurarEvents() {
         panellCerca.addCercarListener(e -> cercarClients());
         panellCerca.addMostrarTotsListener(e -> carregarClients());
@@ -130,8 +177,6 @@ public class FinestraPrincipal extends JFrame {
         botoDesar.addActionListener(e -> desarClient());
         botoModificar.addActionListener(e -> modificarClient());
         botoEliminar.addActionListener(e -> eliminarClient());
-
-        botoEstadistiques.addActionListener(e -> navegador.obrirFinestraEstadistiques());
 
         botoConfiguracio.addActionListener(e -> navegador.obrirConfiguracio());
 
@@ -155,32 +200,43 @@ public class FinestraPrincipal extends JFrame {
     }
 
     private void configurarBarraEines() {
-        barraEines = new JToolBar();
-
-        barraEines.setFloatable(false);
-        barraEines.setRollover(true);
+        barraEines = new BarraEinesUI();
 
         afegirBotonsBarra();
     }
 
-    private void afegirBotonsBarra() {
-        barraEines.add(botoNou);
-        barraEines.add(botoDesar);
-        barraEines.add(botoModificar);
-        barraEines.add(botoEliminar);
-        barraEines.addSeparator(new Dimension(15, 0));
-        barraEines.add(botoEstadistiques);
-        barraEines.add(botoConfiguracio);
-        barraEines.add(Box.createHorizontalGlue());
-        barraEines.add(botoTancarSessio);
+    private void configurarBarraEstat() {
+        barraEstat.netejarEsquerra();
+        actualitzarBarraEstat();
     }
 
-    private void configurarCercaTempsReal() {
-        panellCerca.getTextCerca().getDocument().addDocumentListener(crearDocumentListener());
+    private void configurarPestanyes() {
+        pestanyes.afegirPestanya("Dashboard", crearPanellDashboard());
+        pestanyes.afegirPestanya("Clients", crearPanellClients());
+        pestanyes.afegirPestanya("Estadístiques", crearPanellEstadistiques());
+
+        indexRecordatoris = pestanyes.getTabCount();
+        pestanyes.afegirPestanya("Recordatoris", crearPanellRecordatoris());
+    }
+
+    private void actualitzarDashboard() {
+        panellDashboard.actualitzar();
+    }
+
+    private void afegirBotonsBarra() {
+        barraEines.afegir(botoNou);
+        barraEines.afegir(botoDesar);
+        barraEines.afegir(botoModificar);
+        barraEines.afegir(botoEliminar);
+        barraEines.afegirSeparador();
+        barraEines.afegirSeparador();
+        barraEines.afegir(botoConfiguracio);
+        barraEines.afegirEspaiFlexible();
+        barraEines.afegir(botoTancarSessio);
     }
 
     private void configurarTemporitzadorCerca() {
-        temporitzador = new Timer(300, e -> cercarClients());
+        temporitzador = new Timer(500, e -> cercarClients());
         temporitzador.setRepeats(false);
     }
 
@@ -188,21 +244,19 @@ public class FinestraPrincipal extends JFrame {
         temporitzador.restart();
     }
 
+
+    //Accions
     private void carregarClients() {
-        executar(() -> {
-            List<Client> clients = serveiClient.obtenirTots();
-            panellTaulaClients.carregarClients(clients);
-        });
+        panellCerca.netejar();
+        cercarClients();
     }
 
     private void cercarClients() {
-        executar(() -> {
-            String text = panellCerca.obtenirTextCerca();
+        FiltreClient filtre = panellCerca.obtenirFiltre();
 
-            List<Client> clients = serveiClient.cercar(text);
+        List<Client> clients = serveiClient.cercarClients(filtre);
 
-            panellTaulaClients.carregarClients(clients);
-        });
+        panellTaulaClients.actualitzar(clients);
     }
 
     private void desarClient() {
@@ -260,17 +314,42 @@ public class FinestraPrincipal extends JFrame {
         navegador.tancarSessio();
     }
 
-    private void comprovarRecordatoris() {
-        if (serveiRecordatoris.hiHaRecordatoris()) {
-            new DialogRecordatoris(this, serveiRecordatoris);
-        }
+    private void mostrarRecordatoris() {
+        new DialogRecordatoris(this, serveiRecordatoris);
+
+        actualitzarVista();
+        actualitzarPestanyaRecordatoris();
     }
 
+    private void actualitzarPestanyaRecordatoris() {
+        int quantitat = serveiRecordatoris.quantitatPendents();
+
+        String titol = quantitat > 0
+                ? "Recordatoris (" + quantitat + ")"
+                : "Recordatoris";
+
+        pestanyes.canviarTitol(indexRecordatoris, titol);
+    }
+
+
+
     private void actualitzarVista() {
-        carregarClients();
-        comprovarRecordatoris();
+        cercarClients();
+        actualitzarDashboard();
+        panellEstadistiques.refrescar();
+        panellRecordatoris.refrescar();
+
+        actualitzarBarraEstat();
+
+        actualitzarPestanyaRecordatoris();
 
         panellTaulaClients.netejarSeleccio();
+    }
+
+    private void actualitzarBarraEstat() {
+        barraEstat.mostrarUsuari(serveiSessioUsuari.obtenirUsuariActual().getNomUsuari());
+        barraEstat.mostrarComandes(serveiClient.obtenirTots().size());
+        barraEstat.mostrarRecordatoris(serveiRecordatoris.quantitatPendents());
     }
 
     private void finalitzarOperacio() {
@@ -283,29 +362,11 @@ public class FinestraPrincipal extends JFrame {
         panellTaulaClients.netejarSeleccio();
     }
 
-    private DocumentListener crearDocumentListener() {
-        return new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                reiniciarTemporitzador();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                reiniciarTemporitzador();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                reiniciarTemporitzador();
-            }
-        };
-    }
-
     private void executar(Runnable runnable) {
         try {
             runnable.run();
         } catch (Exception ex) {
+            ex.printStackTrace();
             Dialogs.error(this, ex);
         }
     }
