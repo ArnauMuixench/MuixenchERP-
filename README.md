@@ -1,4 +1,4 @@
-MuixenchERP
+#MuixenchERP
 
 MuixenchERP is a desktop ERP application developed in Java for managing clients, orders, deliveries, reminders and business information from a single interface.
 
@@ -6,7 +6,7 @@ The project was created as a personal development project while studying Higher 
 
 The application is currently in version 1.2.0.
 
-📋 About the project
+#📋 About the project
 
 MuixenchERP is designed to provide a simple and organized environment for managing client-related information and monitoring ongoing work.
 
@@ -20,7 +20,9 @@ Statistics and reminders.
 User authentication and role management.
 Separation between the graphical interface and business logic.
 Improved and reusable GUI components.
-✨ Features
+
+
+#✨ Features
 Client and order management
 Create, edit and delete clients.
 Manage order information and requested services.
@@ -76,7 +78,9 @@ Clients
 Statistics
 Reminders
 Improved layout and component positioning across login, registration and verification windows.
-🛠️ Technologies
+
+
+#🛠️ Technologies
 Programming language
 Java
 Frameworks and libraries
@@ -95,7 +99,9 @@ Development tools
 IntelliJ IDEA
 Git
 GitHub
-🏗️ Architecture
+
+
+#🏗️ Architecture
 
 The project follows a layered architecture designed to separate responsibilities between the different parts of the application.
 
@@ -134,7 +140,8 @@ Entities
 
 Represent the application's persistent domain objects.
 
-🔐 Security and validation
+
+#🔐 Security and validation
 
 MuixenchERP includes several validation and security mechanisms:
 
@@ -146,9 +153,9 @@ Account verification before authentication.
 Role-based access to user management.
 Protection against deleting the last administrator.
 Protection against deleting the currently logged-in account.
-📸 Screenshots
 
-## 📸 Screenshots
+
+#📸 Screenshots
 
 ### Login, Sign Up and Verification
 
@@ -176,7 +183,8 @@ Protection against deleting the currently logged-in account.
 
 Screenshots will be updated as the project continues to evolve.
 
-📦 Version history
+
+#📦 Version history
 v1.2.0 — Dashboard and GUI improvements
 
 The current version introduces major improvements to both the application's architecture and user interface.
@@ -204,7 +212,8 @@ Fixed several login, registration and verification form layout issues.
 
 For the complete version history, see CHANGELOG.md.
 
-🚀 Roadmap
+
+#🚀 Roadmap
 v1.2.1 — Data export
 
 Planned export functionality:
@@ -217,7 +226,8 @@ PDF export
 
 Future versions may introduce additional functionality related to reporting, business analysis and application expansion.
 
-🎓 Project background
+
+#🎓 Project background
 
 MuixenchERP is a personal project developed as part of my learning process in Multiplatform Application Development (DAM).
 
@@ -236,7 +246,8 @@ Progressive software development and refactoring.
 
 Rather than being a static academic exercise, the application is continuously developed and improved through versioned releases.
 
-👨‍💻 Author
+
+#👨‍💻 Author
 
 Arnau Muixench Casas-Salat
 
