@@ -14,7 +14,7 @@ import java.util.Map;
 @Service
 public class ServeiPreu {
 
-    @Value("${muixench.preu-hora-base-euros:10.52}")
+    @Value("${muixench-erp.preu-hora-base-euros:10.52}")
     private BigDecimal preuHoraEuro;
 
     //=====================================================================

@@ -1,8 +1,17 @@
-muixenchERP:
+server:
+  port: 8081
+
+muixench-erp:
   preu:
     hora-base-euros: 10.52
     hora-base-dolars: 12.31
-    hora-base-mxn: 229,862
+    hora-base-mxn: 229.86
+
+  divises:
+    api-key: fca_live_pB3gW1QfTyi7gQbzavb5QG5c3Lr0LeXuj1WHzZho
+    interval-hores: 4
+    timeout-segons: 10
+    divisa-base: EUR
 
 spring:
   datasource:

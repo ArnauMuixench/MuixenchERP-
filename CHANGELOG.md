@@ -4,6 +4,18 @@ Totes les modificacions importants del projecte són documentades aquí
 
 Aquest projecte segueix Semantic Versioning (SemVer)
 
+# [v1.3.0] - En desenvolupament
+## Afegit/Millorat
+- 
+
+## Canviat
+- 
+
+## Corregit
+- 
+
+______________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________
+
 # [v1.2.1] - 2026/09/13
 ## Afegit/Millorat
 - Implementació d'un apartat a configuració per a modificar les dades bàsiques de l'usuari

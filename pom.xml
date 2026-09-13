@@ -130,6 +130,12 @@
             <artifactId>flyway-mysql</artifactId>
         </dependency>
 
+        <!-- Client HTTP per a cridar APIs externes (FreeCurrencyAPI) i futur suport REST -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
