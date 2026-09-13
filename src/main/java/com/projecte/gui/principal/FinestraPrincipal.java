@@ -1,7 +1,6 @@
 package com.projecte.gui.principal;
 
 import com.projecte.classes.Client;
-import com.projecte.classes.enums.cli.EstatComanda;
 import com.projecte.configuracio.dialogs.Dialogs;
 import com.projecte.configuracio.servei.*;
 import com.projecte.configuracio.servei.filtres.FiltreClient;
@@ -16,7 +15,6 @@ import com.projecte.gui.tema.apis.TemaUI;
 import com.projecte.gui.tema.components.basics.BarraEinesUI;
 import com.projecte.gui.tema.components.basics.BarraEstatUI;
 import com.projecte.gui.tema.components.compostos.PanellDividitUI;
-import com.projecte.gui.tema.components.compostos.PanellUI;
 import com.projecte.gui.tema.components.compostos.PestanyesUI;
 import com.projecte.gui.util.Navegador;
 
@@ -34,6 +32,7 @@ public class FinestraPrincipal extends JFrame {
     private final ServeiSessioUsuari serveiSessioUsuari;
     private final ServeiDashboard serveiDashboard;
     private final ServeiEstadistiques serveiEstadistiques;
+    private final ServeiExportacions serveiExportacions;
 
     //Implementar ServeiBenefici a futur
     //private final ServeiBenefici serveiBenefici;
@@ -50,6 +49,7 @@ public class FinestraPrincipal extends JFrame {
     private JButton botoEliminar;
     private JButton botoConfiguracio;
     private JButton botoTancarSessio;
+    private JButton botoExportar;
 
     private Timer temporitzador;
 
@@ -58,7 +58,7 @@ public class FinestraPrincipal extends JFrame {
 
     private int indexRecordatoris;
 
-    public FinestraPrincipal(ServeiClient serveiClient, ServeiRecordatoris serveiRecordatoris, ServeiSessioUsuari serveiSessioUsuari, PanellFormulariClient panellFormulariClient, PanellTaulaClients panellTaulaClients, PanellCerca panellCerca, Navegador navegador, ServeiDashboard serveiDashboard, ServeiEstadistiques serveiEstadistiques) {
+    public FinestraPrincipal(ServeiClient serveiClient, ServeiRecordatoris serveiRecordatoris, ServeiSessioUsuari serveiSessioUsuari, PanellFormulariClient panellFormulariClient, PanellTaulaClients panellTaulaClients, PanellCerca panellCerca, Navegador navegador, ServeiDashboard serveiDashboard, ServeiEstadistiques serveiEstadistiques, ServeiExportacions serveiExportacions) {
         this.serveiClient = serveiClient;
         this.serveiRecordatoris = serveiRecordatoris;
         this.panellFormulariClient = panellFormulariClient;
@@ -69,6 +69,7 @@ public class FinestraPrincipal extends JFrame {
         this.navegador = navegador;
         this.serveiDashboard = serveiDashboard;
         this.serveiEstadistiques = serveiEstadistiques;
+        this.serveiExportacions = serveiExportacions;
 
         inicialitzarComponents();
         configurarFinestra();
@@ -104,12 +105,13 @@ public class FinestraPrincipal extends JFrame {
     }
 
     private void inicialitzarBotons() {
-        botoNou = Botons.botoPrimari("Nou", "nou.png");
-        botoDesar = Botons.botoPrimari("Desar", "desar.png");
-        botoModificar = Botons.botoSecundari("Modificar", "modificar.png");
-        botoEliminar = Botons.botoPerillos("Eliminar", "eliminar.png");
-        botoTancarSessio = Botons.botoPerillos("Tancar la sessió", "tancarSessio.png");
-        botoConfiguracio = Botons.botoSecundari("Configuració", "configuracio.png");
+        botoNou = Botons.botoPrimari("Nou", "nou.svg");
+        botoDesar = Botons.botoPrimari("Desar", "afegir.svg");
+        botoModificar = Botons.botoSecundari("Modificar", "editar.svg");
+        botoEliminar = Botons.botoPerillos("Eliminar", "eliminar.svg");
+        botoTancarSessio = Botons.botoPerillos("Tancar la sessió", "tancarSessio.svg");
+        botoConfiguracio = Botons.botoSecundari("Configuració", "configuracio.svg");
+        botoExportar = Botons.botoSecundari("Exportar", "exportar.svg");
     }
 
     private void configurarFinestra() {
@@ -138,7 +140,7 @@ public class FinestraPrincipal extends JFrame {
 
         JSplitPane dividit = PanellDividitUI.horitzontal(panellTaulaClients, scrollFormulari);
 
-        dividit.setDividerLocation(850);
+        dividit.setDividerLocation(0.60);
         dividit.setResizeWeight(0.60);
 
         return dividit;
@@ -181,6 +183,8 @@ public class FinestraPrincipal extends JFrame {
         botoConfiguracio.addActionListener(e -> navegador.obrirConfiguracio());
 
         botoTancarSessio.addActionListener(e -> tancarSessio());
+
+        botoExportar.addActionListener(e -> obrirExportacio());
 
         configurarSeleccioTaula();
     }
@@ -229,6 +233,7 @@ public class FinestraPrincipal extends JFrame {
         barraEines.afegir(botoModificar);
         barraEines.afegir(botoEliminar);
         barraEines.afegirSeparador();
+        barraEines.afegir(botoExportar);
         barraEines.afegirSeparador();
         barraEines.afegir(botoConfiguracio);
         barraEines.afegirEspaiFlexible();
@@ -360,6 +365,10 @@ public class FinestraPrincipal extends JFrame {
     private void netejarFormulari() {
         panellFormulariClient.netejar();
         panellTaulaClients.netejarSeleccio();
+    }
+
+    private void obrirExportacio() {
+        navegador.obrirExportacions(this);
     }
 
     private void executar(Runnable runnable) {

@@ -6,10 +6,10 @@ import java.awt.*;
 public class MidesUI {
     private MidesUI() {}
 
-    public static final Dimension FINESTRA_MOLT_PETITA = new Dimension(520, 340);
-    public static final Dimension FINESTRA_PETITA = new Dimension(1400, 800);
-    public static final Dimension FINESTRA_MITJANA = new Dimension(1200, 650);
-    public static final Dimension FINESTRA_GRAN = new Dimension(900, 500);
+    public static final Dimension FINESTRA_MOLT_PETITA = new Dimension(600, 380);
+    public static final Dimension FINESTRA_PETITA = new Dimension(750, 470);
+    public static final Dimension FINESTRA_MITJANA = new Dimension(900, 650);
+    public static final Dimension FINESTRA_GRAN = new Dimension(1150, 780);
 
     public static final Dimension DIALOG_PETIT = new Dimension(450, 300);
     public static final Dimension DIALOG_MITJA = new Dimension(700, 500);

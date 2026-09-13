@@ -4,6 +4,7 @@ import com.projecte.classes.Usuari;
 import com.projecte.gui.models.TaulaUsuaris;
 
 import com.projecte.gui.tema.apis.ColorsUI;
+import com.projecte.gui.tema.apis.FontsUI;
 import com.projecte.gui.tema.apis.TemaUI;
 import lombok.Getter;
 
@@ -28,9 +29,9 @@ public class PanellGestioUsuaris extends JPanel {
         model = new TaulaUsuaris(new ArrayList<>());
         taula = new JTable(model);
 
-        titol = new JLabel("Usuaris registrats");
+        titol = TemaUI.crearEtiqueta("Usuaris registrats");
         titol.setHorizontalAlignment(SwingConstants.CENTER);
-        titol.setFont(new Font("SansSerif", Font.BOLD, 20));
+        titol.setFont(FontsUI.TITOL);
     }
 
     private void configurarTaula() {

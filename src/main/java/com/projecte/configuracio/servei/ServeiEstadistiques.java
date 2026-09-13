@@ -1,14 +1,15 @@
 package com.projecte.configuracio.servei;
 
-import com.projecte.classes.Client;
 import com.projecte.classes.enums.cli.Divisa;
 import com.projecte.classes.enums.cli.Pais;
 import com.projecte.classes.enums.cli.PlataformaContacte;
 import com.projecte.classes.enums.cli.EstatComanda;
+import com.projecte.configuracio.repositoris.ClientRepository;
 import com.projecte.configuracio.servei.dtos.EstadistiquesDTO;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.List;
@@ -16,143 +17,78 @@ import java.util.Map;
 
 @Service
 public class ServeiEstadistiques {
-    private final ServeiClient serveiClient;
+    private final ClientRepository clientRepository;
 
-    public ServeiEstadistiques(ServeiClient serveiClient) {
-        this.serveiClient = serveiClient;
+    public ServeiEstadistiques(ClientRepository clientRepository) {
+        this.clientRepository = clientRepository;
     }
 
     public EstadistiquesDTO obtenirResum() {
-        List<Client> clients = serveiClient.obtenirTots();
-
-        EstadistiquesDTO resum = new EstadistiquesDTO();
-
-        resum.setTotalClients(clients.size());
-        resum.setProjectesAquestMes(comptarAquestMes(clients));
-        resum.setHoresTotals(calcularHores(clients));
-
-        resum.setClientsPerPais(comptarClientsPerPais(clients));
-
-        resum.setComandesPendents(comptarPerEstat(clients, EstatComanda.PENDENT));
-        resum.setComandesEntregades(comptarPerEstat(clients, EstatComanda.ENTREGADA));
-        resum.setComandesCancelades(comptarPerEstat(clients, EstatComanda.CANCELADA));
-
-        Map<Pais, Long> clientsPerPais = comptarClientsPerPais(clients);
-        resum.setClientsEspanya(clientsPerPais.getOrDefault(Pais.ESPANYA, 0L).intValue());
-        resum.setClientsEUA(clientsPerPais.getOrDefault(Pais.EUA, 0L).intValue());
-        resum.setClientsMexic(clientsPerPais.getOrDefault(Pais.MEXIC, 0L).intValue());
-
-        resum.setIngressosTotalsEuros(sumarDivisa(clients, Divisa.EURO));
-        resum.setIngressosTotalsUSD(sumarDivisa(clients, Divisa.USD));
-        resum.setIngressosTotalsMXN(sumarDivisa(clients, Divisa.MXN));
-
-        resum.setClientsUpwork(comptarPerPlataforma(clients, PlataformaContacte.UPWORK));
-        resum.setClientsFiverr(comptarPerPlataforma(clients, PlataformaContacte.FIVERR));
-        resum.setClientsWallapop(comptarPerPlataforma(clients, PlataformaContacte.WALLAPOP));
-
-        resum.setIngressosTotalsEuros(calcularIngressos(clients));
-
-        return resum;
-    }
-
-    private int comptarPerEstat(List<Client> clients, EstatComanda estat) {
-        int total = 0;
-
-        for (Client client : clients) {
-            if (client.getEstat() == estat) {
-                total++;
-            }
-        }
-
-        return total;
-    }
-
-    private Map<Pais, Long> comptarClientsPerPais(List<Client> clients)  {
-        Map<Pais, Long> resultat = new EnumMap<>(Pais.class);
-
-        for (Client client : clients) {
-            Pais pais = client.getPais();
-
-            if (pais == null) {
-                continue;
-            }
-
-            resultat.merge(pais, 1L, Long::sum);
-        }
-
-        return resultat;
-    }
-
-    private int comptarPerPlataforma(List<Client> clients, PlataformaContacte plataforma) {
-        int total = 0;
-
-        for (Client client : clients) {
-            if (client.getContacte() == plataforma) {
-                total++;
-            }
-        }
-
-        return total;
-    }
-
-    private int comptarAquestMes(List<Client> clients) {
-        int total = 0;
-
         LocalDate avui = LocalDate.now();
+        LocalDate iniciMes = avui.withDayOfMonth(1);
+        LocalDate fiMes = avui.withDayOfMonth(avui.lengthOfMonth());
 
-        for (Client client : clients) {
-            if (client.getDataRebuda() == null) {
-                continue;
-            }
+        long comandesPendents = clientRepository.countByEstat(EstatComanda.PENDENT);
+        long comandesEntregades = clientRepository.countByEstat(EstatComanda.ENTREGADA);
+        long comandesCancelades = clientRepository.countByEstat(EstatComanda.CANCELADA);
+        long totalClients = comandesPendents + comandesEntregades + comandesCancelades;
 
-            if (client.getDataRebuda().getMonth() == avui.getMonth() && client.getDataRebuda().getYear() == avui.getYear()) {
-                total++;
-            }
-        }
+        List<Object[]> resultats = clientRepository.sumarIngressosAgrupatsPerDivisa();
 
-        return total;
-    }
+        BigDecimal totalGlobalEuros = BigDecimal.ZERO;
+        for (Object[] fila : resultats) {
+            Divisa divisa = (Divisa) fila[0];
+            BigDecimal totalEnAquestaDivisa = (BigDecimal) fila[1];
 
-    private BigDecimal sumarDivisa(List<Client> clients, Divisa divisa) {
-        BigDecimal total = BigDecimal.ZERO;
+            if (divisa != null && totalEnAquestaDivisa.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal totalConvertitAEuros = totalEnAquestaDivisa
+                        .divide(divisa.getTaxaCanviEuro(), 2, RoundingMode.HALF_UP);
 
-        for (Client client : clients) {
-            BigDecimal preu = switch (divisa) {
-                case EURO -> client.getPreuEuros();
-                case USD -> client.getPreuUSD();
-                case MXN -> client.getPreuMXN();
-            };
-
-            if (preu != null) {
-                total = total.add(preu);
+                totalGlobalEuros = totalGlobalEuros.add(totalConvertitAEuros);
             }
         }
 
-        return total;
-    }
+        BigDecimal totalGlobalUSD = totalGlobalEuros
+                .multiply(Divisa.USD.getTaxaCanviEuro())
+                .setScale(2, RoundingMode.HALF_UP);
 
-    private BigDecimal calcularIngressos(List<Client> clients) {
-        BigDecimal total = BigDecimal.ZERO;
+        BigDecimal totalGlobalMXN = totalGlobalEuros
+                .multiply(Divisa.MXN.getTaxaCanviEuro())
+                .setScale(2, RoundingMode.HALF_UP);
 
-        for (Client client : clients) {
-            if (client.getPreuEuros() == null) {
-                continue;
-            }
+        Integer hores = clientRepository.sumarHoresTotals();
 
-            total = total.add(client.getPreuEuros());
-        }
+        long projectesMes = clientRepository.comptarProjectesEntreDates(iniciMes, fiMes);
 
-        return total;
-    }
+        long upwork = clientRepository.comptarPerPlataforma(PlataformaContacte.UPWORK);
+        long fiverr = clientRepository.comptarPerPlataforma(PlataformaContacte.FIVERR);
+        long wallapop = clientRepository.comptarPerPlataforma(PlataformaContacte.WALLAPOP);
 
-    private int calcularHores(List<Client> clients) {
-        int total = 0;
+        long espanya = clientRepository.comptarPerPais(Pais.ESPANYA);
+        long eua = clientRepository.comptarPerPais(Pais.EUA);
+        long mexic = clientRepository.comptarPerPais(Pais.MEXIC);
 
-        for (Client client : clients) {
+        Map<Pais, Long> clientsPerPais = new EnumMap<>(Pais.class);
+        clientsPerPais.put(Pais.ESPANYA, espanya);
+        clientsPerPais.put(Pais.EUA, eua);
+        clientsPerPais.put(Pais.MEXIC, mexic);
 
-            total += client.getNumHoresTreballades();
-        }
-
-        return total;
+        return EstadistiquesDTO.builder()
+                .totalClients(totalClients)
+                .projectesAquestMes(projectesMes)
+                .horesTotals(hores)
+                .clientsEspanya(espanya)
+                .clientsEUA(eua)
+                .clientsMexic(mexic)
+                .comandesPendents(comandesPendents)
+                .comandesEntregades(comandesEntregades)
+                .comandesCancelades(comandesCancelades)
+                .clientsUpwork(upwork)
+                .clientsFiverr(fiverr)
+                .clientsWallapop(wallapop)
+                .ingressosTotalsEuros(totalGlobalEuros)
+                .ingressosTotalsUSD(totalGlobalUSD)
+                .ingressosTotalsMXN(totalGlobalMXN)
+                .build();
     }
 }

@@ -46,18 +46,11 @@ public class Client {
     @Column(nullable = false)
     private BigDecimal preuIntroduit;
 
-    @Column(name = "preu_euros")
-    private BigDecimal preuEuros;
-
-    @Column(name = "preu_dolars")
-    private BigDecimal preuUSD;
-
-    @Column(name = "preu_pesos_mx")
-    private BigDecimal preuMXN;
-
     private int numHoresTreballades;
 
     private BigDecimal preuTotalHores;
+
+    private BigDecimal preuHoraAplicat;
 
     //Dades relacionades amb les dates
     @Column(nullable = false)
@@ -92,5 +85,17 @@ public class Client {
         this.dataEntregaPrevista = dataEntregaPrevista;
         this.dataEntregaFinal = dataEntregaFinal;
         this.estat = estat;
+    }
+
+    public BigDecimal obtenirPreuRellevant() {
+        if (contacte == PlataformaContacte.UPWORK) {
+            return preuTotalHores != null
+                    ? preuTotalHores
+                    : BigDecimal.ZERO;
+        }
+
+        return preuIntroduit != null
+                ? preuIntroduit
+                : BigDecimal.ZERO;
     }
 }

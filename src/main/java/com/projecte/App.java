@@ -11,7 +11,6 @@ import javax.swing.*;
 @SpringBootApplication
 public class App {
     public static void main(String[] args) {
-
         SpringApplication app = new SpringApplication(App.class);
         app.setHeadless(false);
         ConfigurableApplicationContext context = app.run(args);

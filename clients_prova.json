@@ -1,0 +1,18 @@
+[ {
+  "id" : 1,
+  "nomClient" : "Glenn Rhee",
+  "contacte" : "UPWORK",
+  "serveiSolicitat" : "Disseny ERP Personalitzat",
+  "divisa" : "USD",
+  "pais" : "EUA",
+  "preuIntroduit" : 0.00,
+  "preuEuros" : 3892.91,
+  "preuUSD" : 4554.70,
+  "preuMXN" : 85060.00,
+  "numHoresTreballades" : 370,
+  "preuTotalHores" : 4554.70,
+  "dataRebuda" : [ 2026, 6, 30 ],
+  "dataEntregaPrevista" : [ 2026, 8, 10 ],
+  "dataEntregaFinal" : [ 2026, 8, 10 ],
+  "estat" : "ENTREGADA"
+} ]

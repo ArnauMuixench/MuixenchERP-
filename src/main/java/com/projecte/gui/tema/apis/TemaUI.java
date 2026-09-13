@@ -6,10 +6,10 @@ import java.awt.*;
 
 public class TemaUI {
 
-    private static final Font FONT_NORMAL = new Font("SansSerif", Font.PLAIN, 13);
-    private static final Font FONT_TITOL = FONT_NORMAL.deriveFont(Font.BOLD, 14f);
-    private static final Font FONT_TITOL_GRAN = FONT_NORMAL.deriveFont(Font.BOLD, 24f);
-    private static final Font FONT_SUBTITOL = FONT_NORMAL.deriveFont(Font.BOLD, 18f);
+    private static final Font FONT_NORMAL = FontsUI.NORMAL;
+    private static final Font FONT_TITOL = FontsUI.TITOL;
+    private static final Font FONT_TITOL_GRAN = FontsUI.TEXT_GRAN;
+    private static final Font FONT_SUBTITOL = FontsUI.SUBTITOL;
     private static final Color BLANC = Color.WHITE;
     private static final Border BORDA_TEXT = BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(ColorsUI.BORDA), BorderFactory.createEmptyBorder(8, 8, 8, 8));
 

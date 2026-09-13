@@ -1,11 +1,11 @@
 package com.projecte.gui.util;
 
 import com.projecte.gui.estadistiques.FinestraEstadistiques;
-import com.projecte.gui.login.FinestraLogin;
-import com.projecte.gui.login.FinestraRegistre;
-import com.projecte.gui.login.FinestraVerificacio;
+import com.projecte.gui.exportacio.DialogExportacio;
+import com.projecte.gui.login.*;
 import com.projecte.gui.principal.FinestraPrincipal;
 import com.projecte.gui.configuracio.FinestraConfiguracio;
+import com.projecte.gui.recordatoris.DialogRecordatoris;
 import com.projecte.gui.recordatoris.FinestraRecordatoris;
 import org.springframework.stereotype.Component;
 
@@ -16,10 +16,13 @@ public class Navegador {
     private FinestraPrincipal principal;
     private FinestraLogin login;
     private FinestraRegistre registre;
-    private FinestraVerificacio verificacio;
+    private FinestraVerificacio verificacioToken;
     private FinestraEstadistiques estadistiques;
     private FinestraConfiguracio configuracio;
     private FinestraRecordatoris recordatoris;
+    private FinestraRecuperacio recuperacio;
+    private FinestraVerificacioCorreu verificacioCorreu;
+    private DialogExportacio exportacions;
 
     private final FabricaFinestres fabricaFinestres;
 
@@ -35,13 +38,15 @@ public class Navegador {
         registre = finestra;
     }
 
-    public void registrarVerificacio(FinestraVerificacio finestra) {
-        verificacio = finestra;
+    public void registrarVerificacioToken(FinestraVerificacio finestra) {
+        verificacioToken = finestra;
     }
 
-    public void registrarPrincipal(FinestraPrincipal finestra) {
-        principal = finestra;
+    public void registrarRecuperacio(FinestraRecuperacio finestra) {
+        recuperacio = finestra;
     }
+
+    public void registrarPrincipal(FinestraPrincipal finestra) {principal = finestra;}
 
     public void registrarConfiguracio(FinestraConfiguracio finestra) {
         configuracio = finestra;
@@ -55,13 +60,21 @@ public class Navegador {
         recordatoris = finestra;
     }
 
+    public void registrarVerificacioCorreu(FinestraVerificacioCorreu finestra) {
+        verificacioCorreu = finestra;
+    }
+
+    public void registrarExportacions(DialogExportacio finestra) {
+        exportacions = finestra;
+    }
+
 
     public void obrirLogin() {
         principal = tancar(principal);
         configuracio = tancar(configuracio);
         estadistiques = tancar(estadistiques);
         registre  = tancar(registre);
-        verificacio = tancar(verificacio);
+        verificacioToken = tancar(verificacioToken);
 
         if (login == null || !login.isDisplayable()) {
             login = fabricaFinestres.crearLogin(this);
@@ -80,15 +93,22 @@ public class Navegador {
     }
 
     public void obrirFinestraVerificacio(String token) {
-        verificacio = tancar(verificacio);
-        verificacio = fabricaFinestres.crearVerificacio(token, this);
+        verificacioToken = tancar(verificacioToken);
+        verificacioToken = fabricaFinestres.crearVerificacioToken(this);
     }
 
+    public void obrirRecuperacio() {
+        if (recuperacio == null || !recuperacio.isDisplayable()) {
+            recuperacio = fabricaFinestres.crearRecuperacio(this);
+        } else {
+            mostrar(recuperacio);
+        }
+    }
 
     public void obrirPrincipal() {
         login = tancar(login);
         registre = tancar(registre);
-        verificacio = tancar(verificacio);
+        verificacioToken = tancar(verificacioToken);
 
         principal = fabricaFinestres.crearPrincipal(this);
     }
@@ -106,6 +126,13 @@ public class Navegador {
             mostrar(configuracio);
         }
     }
+
+    public void obrirVerificacioCorreu(String nouCorreu) {
+        verificacioCorreu = tancar(verificacioCorreu);
+
+        verificacioCorreu = fabricaFinestres.crearVerificacioCorreu(nouCorreu, this);
+    }
+
     public void tornarAPrincipal() {
         configuracio = tancar(configuracio);
 
@@ -125,6 +152,12 @@ public class Navegador {
             recordatoris = fabricaFinestres.crearRecordatoris(this);
         } else {
             mostrar(recordatoris);
+        }
+    }
+
+    public void obrirExportacions(JFrame pare) {
+        if (exportacions == null || !exportacions.isDisplayable()) {
+            exportacions = fabricaFinestres.crearDialogExportacio(pare, this);
         }
     }
 

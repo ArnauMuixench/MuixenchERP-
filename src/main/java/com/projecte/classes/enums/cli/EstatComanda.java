@@ -1,24 +1,17 @@
 package com.projecte.classes.enums.cli;
 
-import com.projecte.gui.tema.apis.ColorsUI;
 import lombok.Getter;
-
-import java.awt.*;
 
 @Getter
 public enum EstatComanda {
-    PENDENT("Pendent", ColorsUI.PENDENT, ColorsUI.TEXT_FOSC),
-    ENTREGADA("Entregada", ColorsUI.ENTREGADA, ColorsUI.TEXT_CLAR),
-    CANCELADA("Cancel·lada", ColorsUI.CANCELADA, ColorsUI.TEXT_CLAR);
+    PENDENT("Pendent"),
+    ENTREGADA("Entregada"),
+    CANCELADA("Cancel·lada");
 
     private final String descripcio;
-    private final Color colorFons;
-    private final Color colorLletra;
 
-    EstatComanda(String descripcio, Color colorFons, Color colorLletra) {
+    EstatComanda(String descripcio) {
         this.descripcio = descripcio;
-        this.colorFons = colorFons;
-        this.colorLletra = colorLletra;
     }
 
     public boolean estaFinalitzada() {

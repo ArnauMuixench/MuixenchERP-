@@ -4,6 +4,8 @@ import com.projecte.classes.Usuari;
 import com.projecte.configuracio.dialogs.Dialogs;
 import com.projecte.configuracio.servei.ServeiUsuari;
 import com.projecte.gui.tema.apis.Botons;
+import com.projecte.gui.tema.apis.FontsUI;
+import com.projecte.gui.tema.apis.MidesUI;
 import com.projecte.gui.tema.apis.TemaUI;
 
 import javax.swing.*;
@@ -23,7 +25,7 @@ public class GestioUsuarisDialog extends JDialog {
     private JButton botoTancar;
 
     public GestioUsuarisDialog(JFrame pare, ServeiUsuari serveiUsuari) {
-        super(pare, "Gestió d'usuaris", true);
+        super(pare, "", true);
 
         this.serveiUsuari = serveiUsuari;
         panellGestio = new PanellGestioUsuaris();
@@ -43,22 +45,22 @@ public class GestioUsuarisDialog extends JDialog {
     }
 
     private void inicialitzarEtiquetes() {
-        titol = new JLabel("Gestió d'usuaris");
+        titol = TemaUI.crearTitol("Gestió d'usuaris");
         titol.setHorizontalAlignment(SwingConstants.CENTER);
-        titol.setFont(new Font("SansSerif", Font.BOLD, 22));
+        titol.setFont(FontsUI.TITOL);
         TemaUI.aplicarEtiqueta(titol);
     }
 
     private void inicialitzarBotons() {
-        botoAdmin = Botons.botoExit("Convertir a Admin", "admin.png");
-        botoUsuari = Botons.botoSecundari("Convertir a Usuari", "usuari.png");
-        botoEliminar = Botons.botoPerillos("Eliminar", "eliminar.png");
-        botoActualitzar = Botons.botoPrimari("Actualitzar", "actualitzar.png");
-        botoTancar = Botons.botoSecundari("Tancar", "tancarSessio.png");
+        botoAdmin = Botons.botoExit("Convertir a Admin", "admin.svg");
+        botoUsuari = Botons.botoSecundari("Convertir a Usuari", "usuari.svg");
+        botoEliminar = Botons.botoPerillos("Eliminar", "eliminar.svg");
+        botoActualitzar = Botons.botoPrimari("Actualitzar", "actualitzar.svg");
+        botoTancar = Botons.botoSecundari("Tancar", "tancarSessio.svg");
     }
 
     private void configurarDialog() {
-        setSize(900, 600);
+        setSize(MidesUI.FINESTRA_PETITA);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 

@@ -54,7 +54,7 @@ public class PanellResumDashboard extends JPanel {
     private void configurarLayout() {
         setLayout(new BorderLayout());
 
-        JSplitPane dividit = Panells.dividitHoritzontal(crearPanellEntregues(), crearPanellUrgents());
+        JSplitPane dividit = Panells.dividitHoritzontal(crearPanellEntregues(), crearPanellUrgents(), 1);
 
         add(dividit, BorderLayout.CENTER);
     }

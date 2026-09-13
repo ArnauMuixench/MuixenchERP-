@@ -3,6 +3,7 @@ package com.projecte.gui.dashboard;
 import com.projecte.configuracio.servei.ServeiDashboard;
 import com.projecte.configuracio.servei.dtos.DashboardDTO;
 import com.projecte.gui.tema.apis.ColorsUI;
+import com.projecte.gui.tema.components.compostos.TargetaUI;
 
 import javax.swing.*;
 import java.awt.*;
@@ -12,16 +13,16 @@ public class PanellDashboard extends JPanel {
 
     private PanellResumDashboard panellResum;
 
-    private CartaDashboard cartaClients;
-    private CartaDashboard cartaPendents;
-    private CartaDashboard cartaEntregats;
-    private CartaDashboard cartaCancelats;
+    private TargetaUI cartaClients;
+    private TargetaUI cartaPendents;
+    private TargetaUI cartaEntregats;
+    private TargetaUI cartaCancelats;
 
-    private CartaDashboard cartaEntreguesAvui;
-    private CartaDashboard cartaEntreguesSetmana;
-    private CartaDashboard cartaEndarrerides;
+    private TargetaUI cartaEntreguesAvui;
+    private TargetaUI cartaEntreguesSetmana;
+    private TargetaUI cartaEndarrerides;
 
-    private CartaDashboard cartaRecordatoris;
+    private TargetaUI cartaRecordatoris;
 
     //private CartaDashboard cartaBeneficis;
     //private CartaDashboard cartaBeneficiMensual;
@@ -38,19 +39,19 @@ public class PanellDashboard extends JPanel {
     private void inicialitzarComponents() {
         panellResum = new PanellResumDashboard();
 
-        cartaClients = new CartaDashboard("Clients", "client.png", ColorsUI.PRIMARI, ColorsUI.TEXT_FOSC);
-        cartaPendents = new CartaDashboard("Pendents", "pendent.png", ColorsUI.PENDENT, ColorsUI.TEXT_FOSC);
-        cartaEntregats = new CartaDashboard("Entregats", "entregat.png", ColorsUI.ENTREGADA, ColorsUI.TEXT_FOSC);
-        cartaCancelats = new CartaDashboard("Cancel·lats", "cancelat.png", ColorsUI.CANCELADA, ColorsUI.TEXT_FOSC);
+        cartaClients = new TargetaUI("clients.svg", "Clients", ColorsUI.PRIMARI, ColorsUI.TEXT_FOSC);
+        cartaPendents = new TargetaUI("pendents.svg", "Pendents", ColorsUI.PENDENT, ColorsUI.TEXT_FOSC);
+        cartaEntregats = new TargetaUI("entregades.svg", "Entregats", ColorsUI.ENTREGADA, ColorsUI.TEXT_FOSC);
+        cartaCancelats = new TargetaUI("cancelades.svg", "Cancel·lats", ColorsUI.CANCELADA, ColorsUI.TEXT_FOSC);
 
-        cartaEntreguesAvui = new CartaDashboard("Entregues avui", "avui.png", ColorsUI.ENTREGA_AVUI, ColorsUI.TEXT_FOSC);
-        cartaEntreguesSetmana = new CartaDashboard("Entregues setmana", "setmana.png", ColorsUI.ENTREGA_SETMANA, ColorsUI.TEXT_FOSC);
-        cartaEndarrerides = new CartaDashboard("Entregues endarrerides", "Endarrerit.png", ColorsUI.ENTREGA_ENDARRERIDA, ColorsUI.TEXT_FOSC);
+        cartaEntreguesAvui = new TargetaUI("avui.svg", "Entregues avui", ColorsUI.ENTREGA_AVUI, ColorsUI.TEXT_FOSC);
+        cartaEntreguesSetmana = new TargetaUI("setmana.svg", "Entregues setmana", ColorsUI.ENTREGA_SETMANA, ColorsUI.TEXT_FOSC);
+        cartaEndarrerides = new TargetaUI("endarrerida.svg", "Entregues endarrerides", ColorsUI.ENTREGA_ENDARRERIDA, ColorsUI.TEXT_FOSC);
 
-        cartaRecordatoris = new CartaDashboard("Recordatoris", "recordatori.png", ColorsUI.AVIS, ColorsUI.TEXT_FOSC);
+        cartaRecordatoris = new TargetaUI("recordatori.svg", "Recordatoris", ColorsUI.AVIS, ColorsUI.TEXT_FOSC);
 
-        //cartaBeneficis = new CartaDashboard("Beneficis", "benefici.png", ColorsUI.BENEFICIS, ColorsUI.TEXT_FOSC);
-        //cartaBeneficiMensual = new CartaDashboard("Beneficis mensuals", "benefici.png", ColorsUI.BENEFICIS, ColorsUI.TEXT_FOSC);
+        //cartaBeneficis = new TargetaUI("benefici.svg", "Beneficis", ColorsUI.BENEFICIS, ColorsUI.TEXT_FOSC);
+        //cartaBeneficiMensual = new CartaDashboard("benefici.svg", "Beneficis mensuals", ColorsUI.BENEFICIS, ColorsUI.TEXT_FOSC);
     }
 
     private void configurarLayout() {

@@ -4,6 +4,8 @@ import com.projecte.classes.enums.usu.Rol;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 //Classe entitat que simbolitza cada usuari registrat al sistema
 
 @NoArgsConstructor
@@ -38,6 +40,9 @@ public class Usuari {
     @Column(name = "token_validacio", length = 255)
     private String tokenValidacio;
 
+    private String tokenRecuperacio;
+    private LocalDateTime expiracioTokenRecuperacio;
+
     @Column(name = "validat", nullable = false)
     private boolean validat;
 
@@ -46,6 +51,10 @@ public class Usuari {
     @Column(name = "rol")
     @ToString.Include
     private Rol rol;
+
+    private String correuPendent;
+    private String tokenCanviCorreu;
+    private LocalDateTime expiracioTokenCanviCorreu;
 
     public Usuari(String nomUsuari, String correuElectronic, String contrassenya, Rol rol, String tokenValidacio) {
         this.nomUsuari = nomUsuari;

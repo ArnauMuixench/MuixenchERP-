@@ -29,7 +29,7 @@ public class TargetaUI extends PanellUI {
         this();
 
         setTitol(titol);
-        setIcona(icona, 32);
+        setIcona(icona, 32, color);
         setColorAccent(color);
         setForeground(text);
     }
@@ -99,8 +99,8 @@ public class TargetaUI extends PanellUI {
         etiquetaValor.setText(valor.toPlainString());
     }
 
-    public void setIcona(String nomIcona, int mida) {
-        etiquetaIcona.setIcon(Icones.carregar(nomIcona, mida));
+    public void setIcona(String nomIcona, int mida, Color color) {
+        etiquetaIcona.setIcon(Icones.carregar(nomIcona, mida, color));
     }
 
     public void setColorAccent(Color color) {

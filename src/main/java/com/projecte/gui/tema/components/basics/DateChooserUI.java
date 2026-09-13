@@ -14,6 +14,12 @@ public class DateChooserUI {
         return escollidor;
     }
 
+    public static JDateChooser crear(String placeholder) {
+        JDateChooser escollidor = crear();
+
+        return escollidor;
+    }
+
     public static void afegirListener(Runnable accio, JDateChooser... selectors) {
         for (JDateChooser selector : selectors) {
             selector.addPropertyChangeListener("date", evt -> accio.run());

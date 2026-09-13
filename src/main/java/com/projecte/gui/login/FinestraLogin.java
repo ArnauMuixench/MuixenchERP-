@@ -28,6 +28,7 @@ public class FinestraLogin extends JFrame {
 
     private JButton botoLogin;
     private JButton botoRegistrar;
+    private JButton botoRecuperarContrassenya;
 
     public FinestraLogin(ServeiUsuari serveiUsuari, ServeiSessioUsuari serveiSessioUsuari, Navegador navegador) {
         this.serveiUsuari = serveiUsuari;
@@ -53,8 +54,9 @@ public class FinestraLogin extends JFrame {
         textCorreu = new PlaceHolderTextField(20, "Introdueix el teu correu electrònic");
         textContrassenya = new PlaceHolderPasswordField(20, "Introdueix la teva contrassenya");
 
-        botoLogin = Botons.botoPrimari("Iniciar sessió", "iniciarSessio.png");
-        botoRegistrar = Botons.botoSecundari("Registrar-se", "registrarse.png");
+        botoLogin = Botons.botoPrimari("Iniciar sessió", "iniciarSessio.svg");
+        botoRegistrar = Botons.botoSecundari("Registrar-se", "registrarse.svg");
+        botoRecuperarContrassenya = Botons.botoSecundari("He oblidat la contrassenya", "recuperarContrassenya.png");
     }
 
     private void configurarFinestra() {
@@ -69,7 +71,7 @@ public class FinestraLogin extends JFrame {
     private void configurarLayout() {
         JPanel capsalera = Panells.capsalera(titol, subtitol);
 
-        JPanel panellPrincipal = Panells.crearFormulari();
+        JPanel panellPrincipal = Panells.formulari();
 
         GridBagConstraints gbc = GridBagConstraintsUtil.crear(new Insets(10, 10, 10, 10));
 
@@ -81,8 +83,9 @@ public class FinestraLogin extends JFrame {
         JPanel panellBotons = Panells.botonsFlow(botoLogin, botoRegistrar);
 
         panellPrincipal.add(panellBotons, GridBagConstraintsUtil.posicio(gbc, 1, fila, 2));
+        panellPrincipal.add(botoRecuperarContrassenya, GridBagConstraintsUtil.posicio(gbc, 1, fila, 2));
 
-        JPanel contenidorFormulari = Panells.crearContenidorCentrat(panellPrincipal);
+        JPanel contenidorFormulari = Panells.contenidorCentrat(panellPrincipal);
         contenidorFormulari.add(capsalera);
         contenidorFormulari.add(Box.createVerticalStrut(15));
         contenidorFormulari.add(panellPrincipal);
@@ -95,6 +98,8 @@ public class FinestraLogin extends JFrame {
         botoLogin.addActionListener(e -> iniciarSessio());
 
         botoRegistrar.addActionListener(e -> navegador.obrirRegistre());
+
+        botoRecuperarContrassenya.addActionListener(e -> navegador.obrirRecuperacio());
 
         getRootPane().setDefaultButton(botoLogin);
     }

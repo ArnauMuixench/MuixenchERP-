@@ -59,22 +59,22 @@ public class PanellCerca extends JPanel{
         dataEntregaDesDe = DateChooserUI.crear();
         dataEntregaFinsA = DateChooserUI.crear();
 
-        botoCerca = Botons.botoPrimari("Cercar", "cercar.png");
-        botoMostrarTots = Botons.botoSecundari("Mostrar tots", "mostrar.png");
+        botoCerca = Botons.botoPrimari("Cercar", "cercar.svg");
+        botoMostrarTots = Botons.botoSecundari("Mostrar tots", "mostrarTots.svg");
     }
 
     private void inicialitzarCombos() {
-        comboPlataforma = ComboBoxUI.crear(PlataformaContacte.values());
+        comboPlataforma = ComboBoxUI.crear(PlataformaContacte.values(), "Escull la plataforma");
 
         comboServei = new JComboBox<>();
         comboServei.addItem("Tots");
         comboPlataforma.addActionListener(e -> actualitzarServeis());
         actualitzarServeis();
 
-        comboDivisa = ComboBoxUI.crear(Divisa.values());
-        comboPais = ComboBoxUI.crear(Pais.values());
-        comboEstat = ComboBoxUI.crear(EstatComanda.values());
-        comboPrioritat = ComboBoxUI.crear(PrioritatComanda.values());
+        comboDivisa = ComboBoxUI.crear(Divisa.values(), "Escull la divisa");
+        comboPais = ComboBoxUI.crear(Pais.values(), "Escull el país");
+        comboEstat = ComboBoxUI.crear(EstatComanda.values(), "Escull l'estat");
+        comboPrioritat = ComboBoxUI.crear(PrioritatComanda.values(), "Escull la prioritat");
     }
 
     private void configurarAmplades() {
@@ -119,9 +119,11 @@ public class PanellCerca extends JPanel{
                 EtiquetaUI.crear("Prevista fins a:"), dataPrevistaFinsA
         ));
 
+        JScrollPane scrollFiltres = Panells.scroll(panellFiltres);
+
         JPanel panellBotons = Panells.botonsFlow(botoCerca, botoMostrarTots);
 
-        add(panellFiltres, BorderLayout.CENTER);
+        add(scrollFiltres, BorderLayout.CENTER);
         add(panellBotons, BorderLayout.SOUTH);
     }
 

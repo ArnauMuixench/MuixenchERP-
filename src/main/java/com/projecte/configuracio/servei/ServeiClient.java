@@ -25,9 +25,11 @@ de desar.
 @Service
 public class ServeiClient {
     private final ClientRepository clientRepository;
+    private final ServeiPreu serveiPreu;
 
-    public ServeiClient(ClientRepository clientRepository) {
+    public ServeiClient(ClientRepository clientRepository, ServeiPreu serveiPreu) {
         this.clientRepository = clientRepository;
+        this.serveiPreu = serveiPreu;
     }
 
     //Funcionalitats a futur. Seran usades per actualitzar automàticament els preus i els beneficis.
@@ -36,29 +38,22 @@ public class ServeiClient {
 
     @Transactional
     public void desar(Client client) {
-        marcarEstatEntregatSiCal(client);
-
+        aplicarLogicaNegoci(client);
         validarClient(client);
-        actualitzarPrioritat(client);
-
         clientRepository.save(client);
     }
 
     @Transactional
     public void modificar(Client client) {
         validarClientNoNul(client);
-        marcarEstatEntregatSiCal(client);
-
+        aplicarLogicaNegoci(client);
         validarClient(client);
-        actualitzarPrioritat(client);
-
         clientRepository.save(client);
     }
 
     @Transactional
     public void eliminar(Client client) {
         validarClientNoNul(client);
-
         clientRepository.delete(client);
     }
 
@@ -84,11 +79,29 @@ public class ServeiClient {
         return clientRepository.findAll(specification);
     }
 
-    public List<Client> cercar(String text) {
+    private void aplicarLogicaNegoci(Client client) {
+        if (client.getEstat() == EstatComanda.ENTREGADA && client.getDataEntregaFinal() == null) {
+            client.setDataEntregaFinal(LocalDate.now());
+        }
 
-        return clientRepository.findAll();
+        if (client.getContacte() == PlataformaContacte.UPWORK) {
+            if (client.getDataEntregaFinal() != null || client.getEstat() == EstatComanda.ENTREGADA) {
+                ServeiPreu.ResultatCalculPreu resultat = serveiPreu.calcularPreuUpwork(
+                        client.getNumHoresTreballades(),
+                        client.getDivisa()
+                );
+                client.setPreuTotalHores(resultat.preuTotal());
+                client.setPreuHoraAplicat(resultat.preuHoraAplicat());
+            } else {
+                client.setPreuTotalHores(BigDecimal.ZERO);
+                client.setPreuHoraAplicat(null);
+            }
 
-        // return clientRepository.cercar("%" + text.trim().toLowerCase() + "%");
+            actualitzarPrioritat(client);
+        } else {
+            client.setPreuTotalHores(null);
+            client.setPreuHoraAplicat(null);
+        }
     }
 
     public List<Client> cercarClients(FiltreClient filtre) {
@@ -288,23 +301,6 @@ public class ServeiClient {
     }
 
     public void marcarEntregat(Client client) {
-        assignarDataEntregaFinalSiCal(client);
-
-        modificar(client);
-    }
-
-    public void marcarEstatEntregatSiCal(Client client) {
-        LocalDate entrega = client.getDataEntregaFinal();
-        EstatComanda estat = client.getEstat();
-
-        if (entrega != null && estat != EstatComanda.ENTREGADA) {
-            client.setEstat(EstatComanda.ENTREGADA);
-        }
-    }
-
-    public void assignarEntregat(Client client) {
-        marcarEstatEntregatSiCal(client);
-
         modificar(client);
     }
 
@@ -324,28 +320,9 @@ public class ServeiClient {
     public void canviarEstat(Client client, EstatComanda estat) {
         validarClientNoNul(client);
 
-        canviarAFinalitzada(client, estat);
-
         client.setEstat(estat);
 
         modificar(client);
-    }
-
-    private void canviarAFinalitzada(Client client, EstatComanda estat) {
-        LocalDate entrega = client.getDataEntregaFinal();
-
-        if (estat == null) {
-            return;
-        }
-
-        if (estat == EstatComanda.ENTREGADA && entrega == null) {
-            marcarEntregat(client);
-            return;
-        }
-
-        if (entrega != null && !(estat == EstatComanda.ENTREGADA)) {
-            assignarEntregat(client);
-        }
     }
 
     private void validarClientNoNul(Client client) {
@@ -360,12 +337,6 @@ public class ServeiClient {
 
     private boolean estaFinalitzada(Client client) {
         return client.getEstat().estaFinalitzada();
-    }
-
-    private void assignarDataEntregaFinalSiCal(Client client) {
-        if (client.getDataEntregaFinal() == null && client.getEstat() == EstatComanda.ENTREGADA) {
-            client.setDataEntregaFinal(LocalDate.now());
-        }
     }
 
     private void actualitzarPrioritat(Client client) {

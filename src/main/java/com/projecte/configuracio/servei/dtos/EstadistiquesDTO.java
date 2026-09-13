@@ -28,8 +28,8 @@ public class EstadistiquesDTO {
     private BigDecimal beneficiNetUSD;
     private BigDecimal beneficiNetMXN;
 
-    private BigDecimal totalComissions;
-    private BigDecimal totalImpostos;
+    // private BigDecimal totalComissions;
+    // private BigDecimal totalImpostos;
 
     private BigDecimal totalFacturat;
 
@@ -51,7 +51,7 @@ public class EstadistiquesDTO {
     private long comandesEntregades;
     private long comandesCancelades;
 
-    private BigDecimal preuMitjaHora;
+    // private BigDecimal preuMitjaHora;
 
-    private Map<String, Long> serveis;
+    // private Map<String, Long> serveis;
 }

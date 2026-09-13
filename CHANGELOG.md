@@ -4,6 +4,32 @@ Totes les modificacions importants del projecte són documentades aquí
 
 Aquest projecte segueix Semantic Versioning (SemVer)
 
+# [v1.2.1] - 2026/09/13
+## Afegit/Millorat
+- Implementació d'un apartat a configuració per a modificar les dades bàsiques de l'usuari
+- Implementació definitiva d'un servei de correu automàtic per a enviar tokens i millorar així, la seguretat del sistema d'usuaris de l'aplicació.
+- Amb la implemetació del servei de correu i de l'apartat per a modificar les dades, s'han afegit uns tokens extra per a confirmar canvis de correu i per a recuperar la contrassenya.
+- Implementació de mètodes per exportar les dades dels clients a fitxers JSON, CSV, Excel i PDF. Es poden exportar totes i també, es poden seleccionar quines es volen exportar. 
+- Implementació de Flyway, permetent consultes més ràpides i directes amb la BBDD. 
+- Implementació de l'excepció TokenInvalid, amb la implementació del ServeiCorreu. 
+
+## Canviat
+- Canvi en el gestor de la base de dades. En aquesta versió, s'ha passat del gestor XAMPP al MySQL Workbench. 
+- Amb la implementació de servei de correu, la finestra de verificació deixa de contenir el token, ja que aquest s'envia via correu.
+- Substitució del fitxer application.properties per l'application.yml. 
+- Supressió de la classe CartaDashboard. Ara, el PanellDashboard fa servir la classe TargetaUI. 
+- Eliminació del preu per hora d'UpWork hardcoded. Ara, s'emmagatzema al nou fitxer application.yml, junt amb les propietats de l'aplicació.
+- Canvi a la interfície de la taula dels clients. S'han eliminat les columnes que emmagatzemaven el preu en les diferents divises i ara es mostren al camp 'preu' amb la divisa usada.
+- Eliminació del camp preu total hores. Ara està fusionat amb el camp del preu, i si és per hores, es mostraran al costat a la columna del nombre d'hores. 
+- Eliminació de DialegsUI. Ara, tota la responsabilitat de mostrar els diàlegs d'error, confirmació, info i avís, passa a la classe Dialogs. 
+
+## Corregit
+- Corregit el bug visual de les icones. Ara, el fons blanc que tenien, ja no es veu i es mostren més integrades amb la interfície.
+- Correció del bug que modificava el preu de les comandes ja registrades d'UpWork al modificar el preu per hora. 
+- Corregit el bug que afegia a dins de la pestanya de recordatoris totes les comandes pendents que no son urgents. 
+
+______________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________
+
 # [v1.2.0] - 2026/08/10
 ## Afegit/Millorat
 - Implementació de filtres avançats de cerca, en substitució de la barra de cerca que hi havia fins ara.

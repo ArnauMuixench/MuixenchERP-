@@ -180,33 +180,36 @@ public class PanellFormulariClient extends JPanel {
     }
 
     private void configurarLayout() {
-        Panells.configurarFormulari(this, "DADES DEL CLIENT");
+        setLayout(new BorderLayout());
+
+        JPanel panellFormulari = Panells.formulariAmbTitol("DADES DEL CLIENT");
 
         GridBagConstraints gbc = FormulariUI.crearConstraints();
 
         int fila = 0;
 
-        FormulariUI.afegirFila(this, gbc, fila++, "Nom del client:", textNomClient);
-        FormulariUI.afegirFila(this, gbc, fila++, "Plataforma de contacte:", comboPlataforma);
-        FormulariUI.afegirFila(this, gbc, fila++, "Servei sol·licitat:", comboServeiSolicitat);
-        FormulariUI.afegirFila(this, gbc, fila++, "Divisa:", comboDivisaSeleccionada);
-        FormulariUI.afegirFila(this, gbc, fila++, "País:", comboPais);
-        FormulariUI.afegirFila(this, gbc, fila++, "Preu introduït:", textPreuIntroduit);
-        FormulariUI.afegirFila(this, gbc, fila++, "Preu en Euros:", textPreuEuros);
-        FormulariUI.afegirFila(this, gbc, fila++, "Preu en $USD:", textPreuUSD);
-        FormulariUI.afegirFila(this, gbc, fila++, "Preu en $MXN:", textPreuMXN);
-        FormulariUI.afegirFila(this, gbc, fila++, "Nº d'hores treballades:", textNumHores);
-        FormulariUI.afegirFila(this, gbc, fila++, "Preu total hores:", textPreuTotalHores);
-        FormulariUI.afegirFila(this, gbc, fila++, "Data de rebuda:", textDataRebuda);
-        FormulariUI.afegirFila(this, gbc, fila++, "Data prevista d'entrega:", textDataPrevista);
-        FormulariUI.afegirFila(this, gbc, fila++, "Data d'entrega final:", textDataFinal);
-        FormulariUI.afegirFila(this, gbc, fila++, "Estat de la comanda:", comboEstatComanda);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Nom del client:", textNomClient);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Plataforma de contacte:", comboPlataforma);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Servei sol·licitat:", comboServeiSolicitat);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Divisa:", comboDivisaSeleccionada);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "País:", comboPais);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Preu introduït:", textPreuIntroduit);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Preu en Euros:", textPreuEuros);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Preu en $USD:", textPreuUSD);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Preu en $MXN:", textPreuMXN);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Nº d'hores treballades:", textNumHores);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Preu total hores:", textPreuTotalHores);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Data de rebuda:", textDataRebuda);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Data prevista d'entrega:", textDataPrevista);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Data d'entrega final:", textDataFinal);
+        FormulariUI.afegirFila(panellFormulari, gbc, fila++, "Estat de la comanda:", comboEstatComanda);
 
         gbc.gridx = 0;
         gbc.gridy = fila;
         gbc.weighty = 1.0;
 
-        add(Box.createVerticalGlue(), gbc);
+        panellFormulari.add(Box.createVerticalGlue(), gbc);
+        add(panellFormulari, BorderLayout.CENTER);
     }
 
     private void configurarEvents() {
@@ -251,21 +254,13 @@ public class PanellFormulariClient extends JPanel {
 
     private void actualitzarConversions() {
         try {
-            PlataformaContacte plataforma = ComboBoxUI.obtenir(comboPlataforma);
-            Divisa divisa = ComboBoxUI.obtenir(comboDivisaSeleccionada);
+            Map<Divisa, BigDecimal> conversions = serveiPreu.calcularConversionsPerClient(crearClientTemporal());
 
-            if (plataforma == null || divisa == null || CampTextUI.obtenirText(textPreuIntroduit).isBlank()) {
-                netejarConversions();
-                return;
-            }
-
-            Client client = crearClientTemporal();
-
-            Map<Divisa, BigDecimal> conversions = serveiPreu.ferConversions(client);
-
-            mostrarConversions(conversions);
+            CampTextUI.establirValor(textPreuEuros, conversions.getOrDefault(Divisa.EURO, BigDecimal.ZERO));
+            CampTextUI.establirValor(textPreuUSD, conversions.getOrDefault(Divisa.USD, BigDecimal.ZERO));
+            CampTextUI.establirValor(textPreuMXN, conversions.getOrDefault(Divisa.MXN, BigDecimal.ZERO));
         } catch (Exception ex) {
-            netejarConversions();
+            CampTextUI.netejar(textPreuEuros, textPreuUSD, textPreuMXN);
         }
     }
 
@@ -275,21 +270,13 @@ public class PanellFormulariClient extends JPanel {
         client.setDivisa(ComboBoxUI.obtenir(comboDivisaSeleccionada));
         client.setPreuIntroduit(CampTextUI.obtenirBigDecimal(textPreuIntroduit));
 
+        try {
+            client.setNumHoresTreballades(CampTextUI.obtenirInteger(textNumHores));
+        } catch (Exception ignored) {
+            client.setNumHoresTreballades(0);
+        }
+
         return client;
-    }
-
-    private void mostrarConversions(Map<Divisa, BigDecimal> conversions) {
-        CampTextUI.establirValor(textPreuEuros, conversions.get(Divisa.EURO));
-        CampTextUI.establirValor(textPreuUSD, conversions.get(Divisa.USD));
-        CampTextUI.establirValor(textPreuMXN, conversions.get(Divisa.MXN));
-    }
-
-    private void netejarConversions() {
-        CampTextUI.netejar(
-                textPreuEuros,
-                textPreuUSD,
-                textPreuMXN
-        );
     }
 
     private void actualitzarTotalHores() {
@@ -383,54 +370,18 @@ public class PanellFormulariClient extends JPanel {
             }
 
             String textHores = CampTextUI.obtenirText(textNumHores);
-
-            if (textHores.isBlank()) {
-                client.setNumHoresTreballades(0);
-            } else {
-                client.setNumHoresTreballades(
-                        CampTextUI.obtenirInteger(textNumHores)
-                );
-            }
-            return;
-        }
-
-        String textPreu = CampTextUI.obtenirText(textPreuIntroduit);
-
-        if (textPreu.isBlank()) {
-            client.setPreuIntroduit(BigDecimal.ZERO);
+            client.setNumHoresTreballades(textHores.isBlank() ? 0 : CampTextUI.obtenirInteger(textNumHores));
         } else {
-            client.setPreuIntroduit(CampTextUI.obtenirBigDecimal(textPreuIntroduit));
+            String textPreu = CampTextUI.obtenirText(textPreuIntroduit);
+            client.setPreuIntroduit(textPreu.isBlank() ? BigDecimal.ZERO : CampTextUI.obtenirBigDecimal(textPreuIntroduit));
+            client.setNumHoresTreballades(0);
         }
-        client.setNumHoresTreballades(0);
     }
 
-    private void asignarDates(Client client) {
+    private void assignarDates(Client client) {
         client.setDataRebuda(CampTextUI.obtenirData(textDataRebuda));
         client.setDataEntregaPrevista(CampTextUI.obtenirData(textDataPrevista));
         client.setDataEntregaFinal(CampTextUI.obtenirData(textDataFinal));
-    }
-
-    private void assignarConversions(Client client) {
-        boolean cancelada = client.getEstat() == EstatComanda.CANCELADA;
-        boolean plataformaSenseData =
-                (client.getContacte() == PlataformaContacte.UPWORK ||
-                        client.getContacte() == PlataformaContacte.FIVERR ||
-                        client.getContacte() == PlataformaContacte.WALLAPOP)
-                        && client.getDataEntregaFinal() == null;
-
-        if (cancelada || plataformaSenseData) {
-            client.setPreuEuros(BigDecimal.ZERO);
-            client.setPreuUSD(BigDecimal.ZERO);
-            client.setPreuMXN(BigDecimal.ZERO);
-            client.setPreuTotalHores(BigDecimal.ZERO);
-            return;
-        }
-
-        Map<Divisa, BigDecimal> conversions = serveiPreu.ferConversions(client);
-
-        client.setPreuEuros(conversions.get(Divisa.EURO));
-        client.setPreuUSD(conversions.get(Divisa.USD));
-        client.setPreuMXN(conversions.get(Divisa.MXN));
     }
 
     private void actualitzarVisibilitatUpwork() {
@@ -458,7 +409,6 @@ public class PanellFormulariClient extends JPanel {
         }
 
         CampTextUI.configurarCamp(textPreuIntroduit, preuEditable);
-
         CampTextUI.configurarCamp(
                 textNumHores,
                 upwork && teDataFinal
@@ -468,8 +418,6 @@ public class PanellFormulariClient extends JPanel {
                 textPreuTotalHores,
                 false
         );
-
-        CampTextUI.configurarCamp(textPreuTotalHores, false);
 
         if (upwork){
             CampTextUI.netejar(textPreuIntroduit);
@@ -491,8 +439,7 @@ public class PanellFormulariClient extends JPanel {
 
         assignarDadesBasiques(client);
         assignarPreus(client);
-        asignarDates(client);
-        assignarConversions(client);
+        assignarDates(client);
 
         return client;
     }

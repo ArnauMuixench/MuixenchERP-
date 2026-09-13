@@ -5,6 +5,7 @@ import com.projecte.configuracio.servei.ServeiRecordatoris;
 import com.projecte.gui.models.TaulaRecordatoris;
 import com.projecte.gui.tema.render.RendererRecordatoris;
 import com.projecte.gui.tema.apis.*;
+import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
 import java.awt.*;
@@ -47,7 +48,7 @@ public class DialogRecordatoris extends JDialog {
         model = new TaulaRecordatoris(new ArrayList<>());
         taula = new JTable(model);
 
-        botoTancar = Botons.botoSecundari("Tancar", "tancarSessio.png");
+        botoTancar = Botons.botoSecundari("Tancar", "tancarSessio.svg");
     }
 
     private void configurarFinestra() {
@@ -59,11 +60,11 @@ public class DialogRecordatoris extends JDialog {
     private void configurarLayout() {
         setLayout(new BorderLayout(10, 10));
 
-        JLabel titol = new JLabel("Recordatoris d'entrega", Icones.carregar("recordatori.png", 24), JLabel.LEFT);
+        JLabel titol = new JLabel("Recordatoris d'entrega", Icones.carregar("recordatori.svg", 24, Color.BLACK), JLabel.LEFT);
 
         titol.setHorizontalAlignment(SwingConstants.CENTER);
         TemaUI.aplicarEtiqueta(titol);
-        titol.setFont(new Font("SansSerif", Font.BOLD, 22));
+        titol.setFont(FontsUI.TITOL);
 
         JPanel panellNord = new JPanel(new BorderLayout());
         panellNord.add(titol, BorderLayout.NORTH);

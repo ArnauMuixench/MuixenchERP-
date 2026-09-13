@@ -55,7 +55,6 @@ public final class TaulaUI extends JTable {
 
     public static void configurarTaula(JTable taula) {
         taula.setAutoCreateRowSorter(true);
-        taula.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         taula.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 
         taula.setRowHeight(30);

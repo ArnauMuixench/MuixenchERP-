@@ -1,11 +1,11 @@
 package com.projecte.gui.login;
 
 import com.projecte.classes.Usuari;
+import com.projecte.configuracio.dialogs.Dialogs;
 import com.projecte.configuracio.servei.ServeiUsuari;
 import com.projecte.gui.tema.apis.*;
 import com.projecte.gui.tema.PlaceHolderPasswordField;
 import com.projecte.gui.tema.PlaceHolderTextField;
-import com.projecte.gui.tema.components.compostos.DialegsUI;
 import com.projecte.gui.tema.components.compostos.FormulariUI;
 import com.projecte.gui.util.Navegador;
 
@@ -53,8 +53,8 @@ public class FinestraRegistre extends JFrame {
         textContrassenya = new PlaceHolderPasswordField(20, "Introdueix la teva contrassenya");
         textConfirmacio = new PlaceHolderPasswordField(20, "Confirma la teva contrassenya");
 
-        botoRegistrar = Botons.botoSecundari("Registrar-se", "registrarse.png");
-        botoTornar = Botons.botoSecundari("Tornar", "tornar.png");
+        botoRegistrar = Botons.botoSecundari("Registrar-se", "registrarse.svg");
+        botoTornar = Botons.botoSecundari("Tornar", "tornar.svg");
     }
 
     private void configurarFinestra() {
@@ -70,7 +70,7 @@ public class FinestraRegistre extends JFrame {
     private void configurarLayout() {
         JPanel capsalera = Panells.capsalera(titol, subtitol);
 
-        JPanel panellPrincipal = Panells.crearFormulari();
+        JPanel panellPrincipal = Panells.formulari();
 
         GridBagConstraints gbc = GridBagConstraintsUtil.crear(new Insets(10, 10, 10, 10));
 
@@ -85,7 +85,7 @@ public class FinestraRegistre extends JFrame {
 
         panellPrincipal.add(panellBotons, GridBagConstraintsUtil.posicio(gbc, 0, fila, 2));
 
-        JPanel contenidorFormulari = Panells.crearContenidorCentrat(panellPrincipal);
+        JPanel contenidorFormulari = Panells.contenidorCentrat(panellPrincipal);
 
         add(capsalera, BorderLayout.NORTH);
         add(contenidorFormulari, BorderLayout.CENTER);
@@ -101,7 +101,7 @@ public class FinestraRegistre extends JFrame {
             String token = serveiUsuari.registrar(crearUsuari(), obtenirConfirmacio());
             mostrarMissatgeExit(token);
         } catch (Exception ex) {
-            DialegsUI.error(this, ex.getMessage());
+            Dialogs.error(this, ex.getMessage());
         }
     }
 
@@ -120,7 +120,7 @@ public class FinestraRegistre extends JFrame {
     }
 
     private void mostrarMissatgeExit(String token) {
-        DialegsUI.info(this, "El compte s'ha creat correctament");
+        Dialogs.info(this, "El compte s'ha creat correctament");
 
         dispose();
 

@@ -1,17 +1,20 @@
 package com.projecte.gui.estadistiques;
 
+import com.projecte.classes.enums.cli.Divisa;
 import com.projecte.configuracio.servei.ServeiEstadistiques;
 import com.projecte.configuracio.servei.dtos.EstadistiquesDTO;
 import com.projecte.gui.tema.apis.ColorsUI;
 import com.projecte.gui.tema.apis.FontsUI;
 import com.projecte.gui.tema.apis.Panells;
 import com.projecte.gui.tema.apis.TemaUI;
-import com.projecte.gui.tema.components.compostos.TaulaUI;
+import com.projecte.gui.tema.components.basics.ComboBoxUI;
+import com.projecte.gui.tema.components.basics.EtiquetaUI;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.math.BigDecimal;
 import java.text.NumberFormat;
 
 public class PanellEstadistiques extends JPanel {
@@ -41,6 +44,10 @@ public class PanellEstadistiques extends JPanel {
     private TargetaEstadistica targetaEUA;
     private TargetaEstadistica targetaMexic;
 
+    private JComboBox<Divisa> selectorDivisaIngressos;
+
+    private EstadistiquesDTO estadistiquesActuals;
+
     public PanellEstadistiques(ServeiEstadistiques servei) {
         this.servei = servei;
 
@@ -69,6 +76,9 @@ public class PanellEstadistiques extends JPanel {
         targetaEUA = new TargetaEstadistica("Estats Units", "0");
         targetaMexic = new TargetaEstadistica("Mèxic", "0");
 
+        selectorDivisaIngressos = ComboBoxUI.crear(Divisa.values(), "Selecciona la divisa");
+        selectorDivisaIngressos.addActionListener(e -> actualitzarIngressosSeleccionats());
+
         modelPaisos = new DefaultTableModel(
                 new String[]{"País", "Clients"}, 0
         );
@@ -91,7 +101,7 @@ public class PanellEstadistiques extends JPanel {
         contingut.add(crearSeccio(
                 "Resum general",
                 targetaClients,
-                targetaIngressos,
+                crearPanellIngressos(),
                 targetaHores,
                 targetaProjectesMes
         ));
@@ -140,26 +150,41 @@ public class PanellEstadistiques extends JPanel {
     }
 
     public void carregarDades() {
-        EstadistiquesDTO estadistiques = servei.obtenirResum();
+        estadistiquesActuals = servei.obtenirResum();
 
-        actualitzar(targetaClients, estadistiques.getTotalClients());
-        actualitzar(targetaIngressos, estadistiques.getIngressosTotalsEuros());
-        actualitzar(targetaHores, estadistiques.getHoresTotals());
-        actualitzar(targetaProjectesMes, estadistiques.getProjectesAquestMes());
-        actualitzar(targetaPendents, estadistiques.getComandesPendents());
-        actualitzar(targetaEntregades, estadistiques.getComandesEntregades());
-        actualitzar(targetaCancelades, estadistiques.getComandesCancelades());
-        actualitzar(targetaUpwork, estadistiques.getClientsUpwork());
-        actualitzar(targetaFiverr, estadistiques.getClientsFiverr());
-        actualitzar(targetaWallapop, estadistiques.getClientsWallapop());
-        actualitzar(targetaEUR, estadistiques.getIngressosTotalsEuros());
-        actualitzar(targetaUSD, estadistiques.getIngressosTotalsUSD());
-        actualitzar(targetaMXN, estadistiques.getIngressosTotalsMXN());
-        actualitzar(targetaEspanya, estadistiques.getClientsEspanya());
-        actualitzar(targetaEUA, estadistiques.getClientsEUA());
-        actualitzar(targetaMexic, estadistiques.getClientsMexic());
+        actualitzar(targetaClients, estadistiquesActuals.getTotalClients());
+        actualitzar(targetaIngressos, estadistiquesActuals.getIngressosTotalsEuros());
+        actualitzar(targetaHores, estadistiquesActuals.getHoresTotals());
+        actualitzar(targetaProjectesMes, estadistiquesActuals.getProjectesAquestMes());
+        actualitzar(targetaPendents, estadistiquesActuals.getComandesPendents());
+        actualitzar(targetaEntregades, estadistiquesActuals.getComandesEntregades());
+        actualitzar(targetaCancelades, estadistiquesActuals.getComandesCancelades());
+        actualitzar(targetaUpwork, estadistiquesActuals.getClientsUpwork());
+        actualitzar(targetaFiverr, estadistiquesActuals.getClientsFiverr());
+        actualitzar(targetaWallapop, estadistiquesActuals.getClientsWallapop());
+        actualitzar(targetaEUR, estadistiquesActuals.getIngressosTotalsEuros());
+        actualitzar(targetaUSD, estadistiquesActuals.getIngressosTotalsUSD());
+        actualitzar(targetaMXN, estadistiquesActuals.getIngressosTotalsMXN());
+        actualitzar(targetaEspanya, estadistiquesActuals.getClientsEspanya());
+        actualitzar(targetaEUA, estadistiquesActuals.getClientsEUA());
+        actualitzar(targetaMexic, estadistiquesActuals.getClientsMexic());
 
-        actualitzarClientsPerPais(estadistiques);
+        actualitzarClientsPerPais(estadistiquesActuals);
+    }
+
+    private JPanel crearPanellIngressos() {
+        JPanel panell = Panells.vertical();
+        Panells.ambBorda(panell);
+
+        JPanel selector = Panells.horitzontal();
+
+        selector.add(EtiquetaUI.crear("Divisa:"));
+        selector.add(selectorDivisaIngressos);
+
+        panell.add(selector, BorderLayout.NORTH);
+        panell.add(targetaIngressos, BorderLayout.CENTER);
+
+        return panell;
     }
 
     private JPanel crearSeccio(String titol, Component... components) {
@@ -192,13 +217,34 @@ public class PanellEstadistiques extends JPanel {
         );
     }
 
+    private void actualitzarIngressosSeleccionats() {
+        if (estadistiquesActuals == null) {
+            return;
+        }
+
+        Divisa divisa = (Divisa) selectorDivisaIngressos.getSelectedItem();
+
+        if (divisa == null) {
+            actualitzar(targetaIngressos, BigDecimal.ZERO);
+            return;
+        }
+
+        BigDecimal ingressos = switch (divisa) {
+            case EURO -> estadistiquesActuals.getIngressosTotalsEuros();
+            case USD -> estadistiquesActuals.getIngressosTotalsUSD();
+            case MXN -> estadistiquesActuals.getIngressosTotalsMXN();
+        };
+
+        actualitzar(targetaIngressos, ingressos);
+    }
+
     private void actualitzar(TargetaEstadistica targeta, Number valor) {
         if (valor == null) {
             targeta.setValor("0");
             return;
+        } else {
+            targeta.setValor(formatador.format(valor));
         }
-
-        targeta.setValor(formatador.format(valor));
     }
 
     public void refrescar() {

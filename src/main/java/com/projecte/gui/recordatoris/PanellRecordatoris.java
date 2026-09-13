@@ -64,9 +64,9 @@ public class PanellRecordatoris extends JPanel {
     private void configurarLayout() {
         setLayout(new BorderLayout(10, 10));
 
-        JLabel titol = TemaUI.crearTitol("Recordatoris d'entrega", "recordatori.png", 24);
+        JLabel titol = TemaUI.crearTitol("Recordatoris d'entrega", "recordatori.svg", 24);
 
-        JPanel panellNord = Panells.borda(etiquetaInfo);
+        JPanel panellNord = Panells.capsalera(etiquetaInfo);
         panellNord.add(titol, BorderLayout.NORTH);
         panellNord.add(etiquetaInfo, BorderLayout.SOUTH);
 

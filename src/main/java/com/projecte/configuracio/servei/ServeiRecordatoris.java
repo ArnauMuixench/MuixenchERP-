@@ -2,47 +2,34 @@ package com.projecte.configuracio.servei;
 
 import com.projecte.classes.Client;
 import com.projecte.classes.recordatoris.Recordatori;
+import com.projecte.configuracio.repositoris.ClientRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 @Service
 public class ServeiRecordatoris {
-    private final ServeiClient serveiClient;
+    private final ClientRepository clientRepository;
 
     private static final int DIES_AVIS = 3;
     private static final Comparator<Recordatori> COMPARADOR =
             Comparator.comparingInt((Recordatori r) -> r.getPrioritat().getOrdre())
                     .thenComparingLong(Recordatori::getDiesRestants);
 
-    public ServeiRecordatoris(ServeiClient serveiClient) {
-        this.serveiClient = serveiClient;
+    public ServeiRecordatoris(ClientRepository clientRepository) {
+        this.clientRepository = clientRepository;
     }
 
     public List<Recordatori> obtenirRecordatoris(int diesAvis) {
-        List<Recordatori> recordatoris = new ArrayList<>();
-        List<Client> clients = serveiClient.obtenirTots();
+        LocalDate dataLimit = LocalDate.now().plusDays(diesAvis);
+        List<Client> clients = clientRepository.trobarEntreguesProperes(dataLimit);
 
-        for (Client client : clients) {
-            if (!necessitaRecordatori(client, diesAvis)) {
-                continue;
-            }
-
-            recordatoris.add(new Recordatori(client));
-        }
-        recordatoris.sort(COMPARADOR);
-
-        return recordatoris;
-    }
-
-    private boolean necessitaRecordatori(Client client, int diesAvis) {
-        if (client.getEstat().estaFinalitzada()) {
-            return false;
-        }
-
-        return new Recordatori(client).necessitaRecordatori(diesAvis);
+        return clients.stream().map(Recordatori::new)
+                .sorted(COMPARADOR)
+                .toList();
     }
 
     public List<Recordatori> obtenirRecordatoris() {

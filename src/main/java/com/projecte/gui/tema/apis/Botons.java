@@ -9,12 +9,9 @@ public class Botons {
     private Botons() {}
 
     public static JButton crearBoto(String text, String nomIcona, Color fons, Color fonsHover, Color textNormal, Color textHover) {
-        JButton boto = crearBase(text, nomIcona);
+        JButton boto = crearBase(text);
 
-        boto.setToolTipText(text);
-
-        configurarHoverFons(boto, fons, fonsHover);
-        configurarHoverText(boto, textNormal, textHover);
+        configurarHover(boto, nomIcona, fons, fonsHover, textNormal, textHover);
 
         return boto;
     }
@@ -36,7 +33,7 @@ public class Botons {
     }
 
     public static JButton botoBarraEines(String text, String nomIcona) {
-        JButton boto = crearBase(text, nomIcona);
+        JButton boto = crearBase(text);
 
         configurarBase(boto, false);
 
@@ -67,45 +64,42 @@ public class Botons {
         }
     }
 
-    private static JButton crearBase(String text, String nomIcona) {
+    private static JButton crearBase(String text) {
         JButton boto = new JButton(text);
 
         TemaUI.aplicarBoto(boto);
 
-        boto.setIcon(Icones.carregar(nomIcona, 22));
         boto.setToolTipText(text);
 
         return boto;
     }
 
-    private static void configurarHoverFons(JButton boto, Color normal, Color hover) {
-        boto.setBackground(normal);
+    private static void configurarHover(
+            JButton boto,
+            String nomIcona,
+            Color fonsNormal,
+            Color fonsHover,
+            Color colorNormal,
+            Color colorHover) {
+
+        boto.setBackground(fonsNormal);
+        boto.setForeground(colorNormal);
+        boto.setIcon(Icones.carregar(nomIcona, 22, colorNormal));
 
         boto.addMouseListener(new MouseAdapter() {
+
             @Override
-            public void mouseEntered(MouseEvent me) {
-                boto.setBackground(hover);
+            public void mouseEntered(MouseEvent e) {
+                boto.setBackground(fonsHover);
+                boto.setForeground(colorHover);
+                boto.setIcon(Icones.carregar(nomIcona, 22, colorHover));
             }
 
             @Override
-            public void mouseExited(MouseEvent me) {
-                boto.setBackground(normal);
-            }
-        });
-    }
-
-    private static void configurarHoverText(JButton boto, Color normal, Color hover) {
-        boto.setForeground(normal);
-
-        boto.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent me) {
-                boto.setForeground(hover);
-            }
-
-            @Override
-            public void mouseExited(MouseEvent me) {
-                boto.setForeground(normal);
+            public void mouseExited(MouseEvent e) {
+                boto.setBackground(fonsNormal);
+                boto.setForeground(colorNormal);
+                boto.setIcon(Icones.carregar(nomIcona, 22, colorNormal));
             }
         });
     }

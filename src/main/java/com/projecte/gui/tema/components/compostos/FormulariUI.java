@@ -13,7 +13,7 @@ public final class FormulariUI {
     private FormulariUI() {}
 
     public static JPanel crear() {
-        return Panells.crearFormulari();
+        return Panells.formulari();
     }
 
     public static GridBagConstraints crearConstraints() {

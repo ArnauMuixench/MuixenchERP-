@@ -3,15 +3,16 @@ package com.projecte.gui.util;
 import com.projecte.configuracio.servei.*;
 import com.projecte.gui.configuracio.FinestraConfiguracio;
 import com.projecte.gui.estadistiques.FinestraEstadistiques;
-import com.projecte.gui.login.FinestraLogin;
-import com.projecte.gui.login.FinestraRegistre;
-import com.projecte.gui.login.FinestraVerificacio;
+import com.projecte.gui.exportacio.DialogExportacio;
+import com.projecte.gui.login.*;
 import com.projecte.gui.principal.FinestraPrincipal;
 import com.projecte.gui.principal.PanellCerca;
 import com.projecte.gui.principal.PanellFormulariClient;
 import com.projecte.gui.principal.PanellTaulaClients;
 import com.projecte.gui.recordatoris.FinestraRecordatoris;
 import org.springframework.stereotype.Component;
+
+import javax.swing.*;
 
 @Component
 public class FabricaFinestres {
@@ -23,6 +24,7 @@ public class FabricaFinestres {
     private final ServeiSessioUsuari serveiSessioUsuari;
     private final ServeiPermissos serveiPermissos;
     private final ServeiDashboard serveiDashboard;
+    private final ServeiExportacions serveiExportacions;
 
     public FabricaFinestres(
             ServeiClient serveiClient,
@@ -32,7 +34,8 @@ public class FabricaFinestres {
             ServeiEstadistiques serveiEstadistiques,
             ServeiSessioUsuari serveiSessioUsuari,
             ServeiPermissos serveiPermissos,
-            ServeiDashboard serveiDashboard
+            ServeiDashboard serveiDashboard,
+            ServeiExportacions serveiExportacions
     ) {
         this.serveiClient = serveiClient;
         this.serveiUsuari = serveiUsuari;
@@ -42,6 +45,7 @@ public class FabricaFinestres {
         this.serveiSessioUsuari = serveiSessioUsuari;
         this.serveiPermissos = serveiPermissos;
         this.serveiDashboard = serveiDashboard;
+        this.serveiExportacions = serveiExportacions;
     }
 
     public FinestraLogin crearLogin(Navegador navegador) {
@@ -52,16 +56,20 @@ public class FabricaFinestres {
         return new FinestraRegistre(serveiUsuari, navegador);
     }
 
-    public FinestraVerificacio crearVerificacio(String token, Navegador navegador) {
-        return new FinestraVerificacio(token, serveiUsuari, navegador);
+    public FinestraVerificacio crearVerificacioToken(Navegador navegador) {
+        return new FinestraVerificacio(serveiUsuari, navegador);
+    }
+
+    public FinestraRecuperacio crearRecuperacio(Navegador navegador) {
+        return new FinestraRecuperacio(serveiUsuari, navegador);
     }
 
     public FinestraPrincipal crearPrincipal(Navegador navegador) {
         PanellFormulariClient formulari = new PanellFormulariClient(serveiPreu);
-        PanellTaulaClients taula = new PanellTaulaClients();
+        PanellTaulaClients taula = new PanellTaulaClients(serveiPreu, serveiExportacions);
         PanellCerca cerca = new PanellCerca();
 
-        return new FinestraPrincipal(serveiClient, serveiRecordatoris, serveiSessioUsuari, formulari, taula, cerca, navegador, serveiDashboard, serveiEstadistiques);
+        return new FinestraPrincipal(serveiClient, serveiRecordatoris, serveiSessioUsuari, formulari, taula, cerca, navegador, serveiDashboard, serveiEstadistiques, serveiExportacions);
     }
 
     public FinestraConfiguracio crearConfiguracio(FinestraPrincipal principal, Navegador navegador) {
@@ -74,5 +82,13 @@ public class FabricaFinestres {
 
     public FinestraEstadistiques crearEstadistiques(Navegador navegador) {
         return new FinestraEstadistiques(serveiEstadistiques, navegador);
+    }
+
+    public FinestraVerificacioCorreu crearVerificacioCorreu(String nouCorreu, Navegador navegador) {
+        return new FinestraVerificacioCorreu(serveiUsuari, nouCorreu, navegador);
+    }
+
+    public DialogExportacio crearDialogExportacio(JFrame pare, Navegador navegador) {
+        return new DialogExportacio(pare, serveiExportacions, navegador);
     }
 }
