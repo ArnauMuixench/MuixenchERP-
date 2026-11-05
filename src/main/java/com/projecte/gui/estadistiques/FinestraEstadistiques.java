@@ -1,5 +1,6 @@
 package com.projecte.gui.estadistiques;
 
+import com.projecte.configuracio.servei.ServeiCanviTaxa;
 import com.projecte.configuracio.servei.ServeiEstadistiques;
 import com.projecte.gui.tema.apis.MidesUI;
 import com.projecte.gui.tema.apis.Panells;
@@ -16,10 +17,12 @@ public class FinestraEstadistiques extends JFrame {
     private PanellEstadistiques estadistiques;
 
     private final ServeiEstadistiques serveiEstadistiques;
+    private final ServeiCanviTaxa serveiCanviTaxa;
     private final Navegador navegador;
 
-    public FinestraEstadistiques(ServeiEstadistiques serveiEstadistiques, Navegador navegador) {
+    public FinestraEstadistiques(ServeiEstadistiques serveiEstadistiques, ServeiCanviTaxa serveiCanviTaxa, Navegador navegador) {
         this.serveiEstadistiques = serveiEstadistiques;
+        this.serveiCanviTaxa = serveiCanviTaxa;
         this.navegador = navegador;
 
         inicialitzarComponents();
@@ -32,7 +35,7 @@ public class FinestraEstadistiques extends JFrame {
     }
 
     private void inicialitzarComponents() {
-        estadistiques = new PanellEstadistiques(serveiEstadistiques);
+        estadistiques = new PanellEstadistiques(serveiEstadistiques, serveiCanviTaxa);
     }
 
     private void configurarFinestra() {

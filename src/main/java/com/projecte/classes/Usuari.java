@@ -6,8 +6,6 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
-//Classe entitat que simbolitza cada usuari registrat al sistema
-
 @NoArgsConstructor
 @Getter
 @Setter
@@ -17,14 +15,12 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "usuaris")
 public class Usuari {
-    //Identificador
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     @ToString.Include
     private int id;
 
-    //Informació personal de l'usuari
     @Column(name = "nom_complet_usuari", nullable = false, unique = true)
     @ToString.Include
     private String nomUsuari;
@@ -33,7 +29,6 @@ public class Usuari {
     @ToString.Include
     private String correuElectronic;
 
-    //Seguretat
     @Column(name = "contrassenya_acces", nullable = false)
     private String contrassenya;
 
@@ -46,7 +41,6 @@ public class Usuari {
     @Column(name = "validat", nullable = false)
     private boolean validat;
 
-    //Rol que ocupa dins del sistema
     @Enumerated(EnumType.STRING)
     @Column(name = "rol")
     @ToString.Include
@@ -62,5 +56,13 @@ public class Usuari {
         this.contrassenya = contrassenya;
         this.rol = rol;
         this.tokenValidacio = tokenValidacio;
+    }
+
+    public boolean esAdmin() {
+        if (this.rol == null) {
+            return false;
+        }
+        String rolString = this.rol.toString().toUpperCase().trim();
+        return rolString.contains("ADMIN");
     }
 }

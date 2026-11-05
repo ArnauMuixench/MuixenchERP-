@@ -13,7 +13,6 @@ import javax.swing.*;
 
 @SpringBootApplication
 @EnableScheduling
-@EnableConfigurationProperties(ConfiguracioDivises.class)
 public class App {
     public static void main(String[] args) {
         SpringApplication app = new SpringApplication(App.class);

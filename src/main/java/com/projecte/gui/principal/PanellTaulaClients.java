@@ -3,9 +3,7 @@ package com.projecte.gui.principal;
 import com.projecte.classes.Client;
 import com.projecte.configuracio.dialogs.Dialogs;
 import com.projecte.configuracio.servei.ServeiPreu;
-import com.projecte.configuracio.servei.ServeiRecordatoris;
 import com.projecte.gui.models.TaulaClients;
-import com.projecte.gui.recordatoris.DialogRecordatoris;
 import com.projecte.configuracio.servei.ServeiExportacions;
 import com.projecte.gui.tema.apis.Panells;
 import com.projecte.gui.tema.components.compostos.TaulaUI;
@@ -13,6 +11,7 @@ import com.projecte.gui.tema.render.RenderEstatComanda;
 import com.projecte.gui.tema.render.RendererPrioritatComanda;
 import com.projecte.gui.tema.render.RenderPreu;
 import com.projecte.gui.util.DialogConversionsDivisa;
+import com.projecte.gui.util.DialogDetallFinancer;
 import lombok.Getter;
 
 import javax.swing.*;
@@ -23,6 +22,9 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
+import javax.swing.SwingUtilities;
 
 @Getter
 public class PanellTaulaClients extends JPanel {
@@ -51,6 +53,35 @@ public class PanellTaulaClients extends JPanel {
         TaulaUI.configurarAmplades(taula, AMPLADES);
         configurarRenderers();
         configurarMenuContextual();
+
+        taula.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent e) {
+                int fila = taula.rowAtPoint(e.getPoint());
+                if (fila == -1) return;
+
+                if (javax.swing.SwingUtilities.isLeftMouseButton(e)) {
+                    if (e.isControlDown()) {
+                        if (taula.isRowSelected(fila)) {
+                            taula.removeRowSelectionInterval(fila, fila);
+                        } else {
+                            taula.addRowSelectionInterval(fila, fila);
+                        }
+                    } else if (e.isShiftDown()) {
+                        int anchor = taula.getSelectionModel().getAnchorSelectionIndex();
+                        if (anchor == -1) anchor = fila;
+                        taula.setRowSelectionInterval(Math.min(anchor, fila), Math.max(anchor, fila));
+                    } else {
+                        taula.setRowSelectionInterval(fila, fila);
+                    }
+
+                } else if (javax.swing.SwingUtilities.isRightMouseButton(e)) {
+                    if (!taula.isRowSelected(fila)) {
+                        taula.setRowSelectionInterval(fila, fila);
+                    }
+                }
+            }
+        });
     }
 
     private void configurarLayout() {
@@ -91,6 +122,18 @@ public class PanellTaulaClients extends JPanel {
         taula.clearSelection();
     }
 
+    public void clear() {
+        JTable taula = new JTable();
+        taula.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (!SwingUtilities.isDescendingFrom(e.getComponent(), taula)) {
+                    taula.clearSelection();
+                }
+            }
+        });
+    }
+
     public boolean hiHaSeleccio() {
         return taula.getSelectedRow() != -1;
     }
@@ -107,6 +150,10 @@ public class PanellTaulaClients extends JPanel {
 
     private void configurarMenuContextual() {
         JPopupMenu menu = new JPopupMenu();
+
+        JMenuItem itemFinances = new JMenuItem("Veure detall financer");
+        itemFinances.addActionListener(e -> obrirDialogFinancer());
+        menu.add(itemFinances);
 
         JMenuItem itemConversions = new JMenuItem("Veure conversions de divisa");
         itemConversions.addActionListener(e -> obrirDialogConversions());
@@ -134,6 +181,23 @@ public class PanellTaulaClients extends JPanel {
 
         menu.add(subMenuExportar);
         taula.setComponentPopupMenu(menu);
+    }
+
+    private void obrirDialogFinancer() {
+        Client client = getClientSeleccionat();
+
+        if (client == null) {
+            Dialogs.avis(this, "Primer has de seleccionar una comanda");
+            return;
+        }
+
+        if (client.getBaseImposable() == null || client.getBaseImposable().signum() == 0) {
+            Dialogs.avis(this, "Aquesta comanda encara no té dades financeres calculades");
+            return;
+        }
+
+        JFrame parent = (JFrame) SwingUtilities.getWindowAncestor(this);
+        new DialogDetallFinancer(parent, client).setVisible(true);
     }
 
     private void obrirDialogConversions() {

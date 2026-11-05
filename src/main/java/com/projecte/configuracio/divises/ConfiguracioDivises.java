@@ -12,6 +12,6 @@ import org.springframework.stereotype.Component;
 public class ConfiguracioDivises {
     private String apiKey;
     private int intervalHores = 4;
-    private int tomeoutSegons = 10;
+    private int timeoutSegons = 10;
     private String divisaBase = "EUR";
 }

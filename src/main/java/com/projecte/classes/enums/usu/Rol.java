@@ -15,10 +15,6 @@ public enum Rol {
         this.administrador = administrador;
     }
 
-    public boolean esAdministrador() {
-        return administrador;
-    }
-
     @Override
     public String toString() {
         return getNomRol();

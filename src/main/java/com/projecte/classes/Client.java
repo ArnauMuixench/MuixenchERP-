@@ -18,7 +18,6 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "clients")
 public class Client {
-    //Informació bàsica del client
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
@@ -35,7 +34,6 @@ public class Client {
 
     private String serveiSolicitat;
 
-    //Dades econòmiques
     @Enumerated(EnumType.STRING)
     private Divisa divisa;
 
@@ -52,7 +50,9 @@ public class Client {
 
     private BigDecimal preuHoraAplicat;
 
-    //Dades relacionades amb les dates
+    @Column(name = "benefici_brut", precision = 10, scale = 2)
+    private BigDecimal beneficiBrut = BigDecimal.ZERO;
+
     @Column(nullable = false)
     private LocalDate dataRebuda;
 
@@ -61,7 +61,6 @@ public class Client {
 
     private LocalDate dataEntregaFinal;
 
-    //Estat i prioritat de la comanda del client
     @Enumerated(EnumType.STRING)
     @ToString.Include
     private EstatComanda estat;
@@ -69,6 +68,18 @@ public class Client {
     @Transient
     @Enumerated(EnumType.STRING)
     private PrioritatComanda prioritat;
+
+    @Column(name = "base_imposable")
+    private BigDecimal baseImposable;
+
+    @Column(name = "iva_import")
+    private BigDecimal ivaImport;
+
+    @Column(name = "comissio_import")
+    private BigDecimal comissioImport;
+
+    @Column(name = "benefici_net")
+    private BigDecimal beneficiNet;
 
     public Client(String nomClient, PlataformaContacte contacte, String serveiSolicitat,
                   Divisa divisa, Pais pais, BigDecimal preuIntroduit, int numHoresTreballades, BigDecimal preuTotalHores,

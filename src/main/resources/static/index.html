@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <title>Muixench ERP - Web</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; height: 100vh; display: flex; flex-direction: column; }
+        .top-bar { background: #fff; padding: 10px 20px; display: flex; gap: 10px; align-items: center; border-bottom: 2px solid #e0e0e0; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        .btn-primary { background: #2196F3; color: white; }
+        .btn-success { background: #4CAF50; color: white; }
+        .btn-warning { background: #FFC107; color: #333; }
+        .btn-danger { background: #f44336; color: white; }
+        .btn-secondary { background: #9E9E9E; color: white; }
+        .btn:hover { opacity: 0.9; }
+        .spacer { flex: 1; }
+        .user-info { font-size: 13px; color: #666; }
+        .tabs { background: #fff; display: flex; border-bottom: 1px solid #ddd; }
+        .tab { padding: 12px 24px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; color: #555; }
+        .tab:hover { background: #f5f5f5; }
+        .tab.active { color: #2196F3; border-bottom-color: #2196F3; }
+        .main-content { flex: 1; overflow: auto; padding: 20px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .clients-layout { display: grid; grid-template-columns: 1fr 400px; gap: 20px; height: calc(100vh - 200px); }
+        .table-container { background: white; border-radius: 8px; padding: 15px; overflow: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .form-container { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #2196F3; color: white; padding: 10px; text-align: left; font-size: 13px; }
+        td { padding: 10px; border-bottom: 1px solid #eee; font-size: 13px; }
+        tr:hover { background: #f5f9ff; cursor: pointer; }
+        tr.selected { background: #e3f2fd; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #2196F3; }
+        .form-title { font-size: 16px; font-weight: 700; margin-bottom: 15px; color: #333; border-bottom: 2px solid #2196F3; padding-bottom: 8px; }
+        .login-screen { display: flex; justify-content: center; align-items: center; height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .login-box { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 350px; }
+        .login-box h2 { text-align: center; margin-bottom: 20px; color: #333; }
+        .login-box input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .login-box button { width: 100%; padding: 12px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: 600; }
+        .error-msg { color: #f44336; text-align: center; margin-top: 10px; font-size: 13px; display: none; }
+        .bottom-bar { background: #fff; padding: 8px 20px; border-top: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #666; }
+        .status-ok { color: #4CAF50; }
+        .placeholder { text-align: center; padding: 60px; color: #999; font-size: 18px; }
+        .seccio-titol { font-size: 13px; font-weight: 700; color: #2196F3; margin: 15px 0 8px 0; text-transform: uppercase; }
+
+        .recordatori-row { cursor: pointer; }
+        .recordatori-row:hover { background: #f5f5f5 !important; }
+        .prioritat-endarrerida { background: #ffebee !important; color: #c62828; }
+        .prioritat-urgent { background: #fff3e0 !important; color: #ef6c00; }
+        .prioritat-propera { background: #fff9c4 !important; color: #f9a825; }
+        .prioritat-normal { background: #e8f5e9 !important; color: #2e7d32; }
+        .prioritat-llunyana { background: #e3f2fd !important; color: #1565c0; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .kpi-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; border-top: 4px solid #2196F3; }
+        .kpi-card.green { border-top-color: #4CAF50; }
+        .kpi-card.orange { border-top-color: #FF9800; }
+        .kpi-card.red { border-top-color: #f44336; }
+        .kpi-title { font-size: 12px; color: #666; text-transform: uppercase; margin-bottom: 10px; font-weight: 700; }
+        .kpi-value { font-size: 28px; font-weight: 800; color: #333; }
+
+        .section-title { font-size: 18px; font-weight: 700; margin: 30px 0 15px 0; color: #333; border-left: 4px solid #2196F3; padding-left: 10px; }
+
+        .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+        .mini-card { background: #f8f9fa; padding: 15px; border-radius: 6px; text-align: center; border: 1px solid #e0e0e0; }
+        .mini-card-title { font-size: 11px; color: #666; margin-bottom: 5px; }
+        .mini-card-value { font-size: 16px; font-weight: 700; color: #2196F3; }
+        .currency-selector-container { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none; justify-content: center;
+            align-items: center; z-index: 1000; backdrop-filter: blur(2px);
+        }
+
+        .modal-content {
+            background: white; border-radius: 12px; width: 420px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3); overflow: hidden;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-header {
+            padding: 15px 20px; background: #2196F3; color: white;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .modal-header h3 { margin: 0; font-size: 16px; }
+        .btn-close { background: none; border: none; font-size: 28px; color: white; cursor: pointer; line-height: 1; }
+        .btn-close:hover { color: #e0e0e0; }
+
+        .modal-body { padding: 20px; }
+        .financa-row {
+            display: flex; justify-content: space-between; padding: 10px 0;
+            border-bottom: 1px dashed #e0e0e0; font-size: 14px;
+        }
+        .financa-row.negatiu { color: #f44336; }
+        .financa-row.highlight {
+            background: #f0f9ff; padding: 12px; border-radius: 6px;
+            margin: 10px 0; font-weight: 700; border: 1px solid #bbdefb;
+        }
+        .financa-row.total {
+            font-size: 18px; color: #2e7d32; border-top: 2px solid #2e7d32;
+            border-bottom: none; padding-top: 15px; margin-top: 15px; font-weight: 800;
+        }
+        .modal-footer { padding: 15px 20px; border-top: 1px solid #eee; text-align: right; background: #fafafa; }
+    </style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+    <div class="login-box">
+        <h2>Muixench ERP</h2>
+        <input type="text" id="username" placeholder="Nom d'usuari">
+        <input type="password" id="password" placeholder="Contrasenya">
+        <button onclick="ferLogin()">Iniciar Sessió</button>
+        <p id="errorMsg" class="error-msg">Credencials incorrectes</p>
+    </div>
+</div>
+
+<div id="app" style="display: none; height: 100vh; flex-direction: column;">
+    <div class="top-bar">
+        <button class="btn btn-primary" onclick="nouClient()">➕ Nou</button>
+        <button class="btn btn-success" onclick="desarClient()">💾 Desar</button>
+        <button class="btn btn-warning" onclick="modificarClient()">✏️ Modificar</button>
+        <button class="btn btn-danger" onclick="eliminarClient()">🗑️ Eliminar</button>
+        <button class="btn btn-primary" onclick="exportarClients()">📤 Exportar</button>
+        <button class="btn btn-primary" onclick="obrirDetallFinancer()">💰 Detall financer</button>
+        <div class="spacer"></div>
+        <span class="user-info">Usuari: <strong id="userDisplay"></strong></span>
+        <button class="btn btn-danger" onclick="tancarSessio()" style="margin-left: 15px;">🚪 Tancar sessió</button>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" data-tab="dashboard" onclick="canviarPestanya('dashboard')">📊 Dashboard</div>
+        <div class="tab" data-tab="clients" onclick="canviarPestanya('clients')">👤 Clients</div>
+        <div class="tab" data-tab="estadistiques" onclick="canviarPestanya('estadistiques')">📈 Estadístiques</div>
+        <div class="tab" data-tab="recordatoris" onclick="canviarPestanya('recordatoris')">🔔 Recordatoris</div>
+        <div class="tab" data-tab="configuracio" onclick="canviarPestanya('configuracio')">⚙️ Configuració</div>
+    </div>
+
+    <div class="main-content">
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="kpi-card"><div class="kpi-title">Total clients</div><div class="kpi-value" id="kpi-total">0</div></div>
+                <div class="kpi-card orange"><div class="kpi-title">Pendents</div><div class="kpi-value" id="kpi-pendents">0</div></div>
+                <div class="kpi-card green"><div class="kpi-title">Entregades</div><div class="kpi-value" id="kpi-entregades">0</div></div>
+                <div class="kpi-card red"><div class="kpi-title">Cancel·lades</div><div class="kpi-value" id="kpi-cancelades">0</div></div>
+                <div class="kpi-card"><div class="kpi-title">Projectes aquest mes</div><div class="kpi-value" id="kpi-mes">0</div></div>
+                <div class="kpi-card"><div class="kpi-title">Hores totals</div><div class="kpi-value" id="kpi-hores">0</div></div>
+            </div>
+            <div class="section-title">Salut financera ràpida (EUR)</div>
+            <div class="stats-grid">
+                <div class="kpi-card" style="border-top-color: #9C27B0;"><div class="kpi-title">Volum Total (abans de comissions)</div><div class="kpi-value" id="dash-volum-total">0,00 €</div></div>
+                <div class="kpi-card"><div class="kpi-title">Comissions</div><div class="kpi-value" id="dash-comissions">0,00 €</div></div>
+                <div class="kpi-card"><div class="kpi-title">Benefici Brut</div><div class="kpi-value" id="dash-brut">0,00 €</div></div>
+                <div class="kpi-card red"><div class="kpi-title">Impostos destinats</div><div class="kpi-value" id="dash-impostos">0,00 €</div></div>
+                <div class="kpi-card" style="border-top-color: #2e7d32;"><div class="kpi-title">Benefici Net Real</div><div class="kpi-value" id="dash-net">0,00 €</div></div>
+            </div>
+        </div>
+
+        <div id="tab-clients" class="tab-content">
+            <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                <div style="flex: 2; min-width: 200px;">
+                    <label style="font-size: 12px; font-weight: bold; color: #666; display: block; margin-bottom: 4px;">Cerca (Nom o Servei)</label>
+                    <input type="text" id="filtreText" placeholder="Ex: Arnau, Disseny..." style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 12px; font-weight: bold; color: #666; display: block; margin-bottom: 4px;">Plataforma</label>
+                    <select id="filtrePlataforma" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">Totes</option>
+                        <option value="UPWORK">Upwork</option>
+                        <option value="FIVERR">Fiverr</option>
+                        <option value="WALLAPOP">Wallapop</option>
+                        <option value="ALTRES">Altres</option>
+                    </select>
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 12px; font-weight: bold; color: #666; display: block; margin-bottom: 4px;">Estat</label>
+                    <select id="filtreEstat" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">Tots</option>
+                        <option value="PENDENT">Pendent</option>
+                        <option value="ENTREGADA">Entregada</option>
+                        <option value="CANCELADA">Cancel·lada</option>
+                    </select>
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 12px; font-weight: bold; color: #666; display: block; margin-bottom: 4px;">País</label>
+                    <select id="filtrePais" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">Tots</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 5px;">
+                    <button class="btn btn-primary" onclick="aplicarFiltres()" style="padding: 8px 15px;">🔍 Filtrar</button>
+                    <button class="btn btn-secondary" onclick="netejarFiltres()" style="padding: 8px 15px;">🔄 Netejar</button>
+                </div>
+            </div>
+
+            <div class="clients-layout">
+                <div class="table-container">
+                    <h3 style="margin-bottom: 15px;">Llista de Comandes</h3>
+                    <table id="clientsTable">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom Client</th>
+                            <th>Plataforma</th>
+                            <th>Servei</th>
+                            <th>País</th>
+                            <th>Benefici Net</th>
+                            <th>Estat</th>
+                        </tr>
+                        </thead>
+                        <tbody id="clientsBody"></tbody>
+                    </table>
+                </div>
+                <div class="form-container">
+                    <div class="form-title">Detall de la Comanda</div>
+
+                    <div class="seccio-titol">Informació Bàsica</div>
+                    <div class="form-group">
+                        <label>Nom del Client *</label>
+                        <input type="text" id="f_nom">
+                    </div>
+                    <div class="form-group">
+                        <label>Plataforma de Contacte *</label>
+                        <select id="f_plataforma">
+                            <option value="">Selecciona</option>
+                            <option value="UPWORK">Upwork</option>
+                            <option value="FIVERR">Fiverr</option>
+                            <option value="WALLAPOP">Wallapop</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Servei Sol·licitat *</label>
+                        <select id="f_servei" disabled>
+                            <option value="">Selecciona una plataforma</option>
+                        </select>
+                    </div>
+
+                    <div class="seccio-titol">Dades Econòmiques</div>
+                    <div class="form-group">
+                        <label>País *</label>
+                        <select id="f_pais"><option value="">Carregant...</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Divisa *</label>
+                        <select id="f_divisa"><option value="">Carregant...</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Preu Introduït</label>
+                        <input type="number" id="f_preu" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Hores Treballades (Upwork)</label>
+                        <input type="number" id="f_hores" step="0.5" min="0">
+                    </div>
+
+                    <div class="seccio-titol">Dates</div>
+                    <div class="form-group">
+                        <label>Data Rebuda *</label>
+                        <input type="date" id="f_dataRebuda">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Entrega Prevista *</label>
+                        <input type="date" id="f_dataPrevista">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Entrega Final (automàtica si és ENTREGADA)</label>
+                        <input type="date" id="f_dataFinal">
+                    </div>
+
+                    <div class="seccio-titol">Estat</div>
+                    <div class="form-group">
+                        <label>Estat de la Comanda *</label>
+                        <select id="f_estat">
+                            <option value="PENDENT">Pendent</option>
+                            <option value="ENTREGADA">Entregada</option>
+                            <option value="CANCELADA">Cancel·lada</option>
+                        </select>
+                    </div>
+
+                    <hr style="margin: 15px 0;">
+                    <div style="font-size: 13px; color: #333; background: #f5f5f5; padding: 10px; border-radius: 4px;">
+                        <strong>💰 Benefici Net:</strong> <span id="f_benefici" style="color: #4CAF50; font-weight: 700; font-size: 15px;">0,00 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-estadistiques" class="tab-content">
+            <div class="currency-selector-container">
+                <label style="font-weight: 600;">🌍 Visualitzar en:</label>
+                <select id="globalCurrency" onchange="actualitzarEstadistiques()" style="padding: 8px; border-radius: 4px; border: 1px solid #ddd;">
+                </select>
+            </div>
+
+            <div class="section-title">💰 Salut Financera Global</div>
+            <div class="stats-grid">
+                <div class="kpi-card yellow" style="border-top color: #9C27B0;"><div class="kpi-title">💼 Ingressos totals (Abans de comissions)</div><div class="kpi-value" id="stat-ingressos-totals">0,00</div></div>
+                <div class="kpi-card orange"><div class="kpi-title">🤝 Diners destinats a comissions</div><div class="kpi-value" id="stat-comissions">0,00</div></div>
+                <div class="kpi-card green"><div class="kpi-title">💰 Benefici Brut Total</div><div class="kpi-value" id="stat-brut">0,00</div></div>
+                <div class="kpi-card red"><div class="kpi-title">🏛️ Impostos Destinats</div><div class="kpi-value" id="stat-impostos">0,00</div></div>
+                <div class="kpi-card" style="border-top-color: #2e7d32;"><div class="kpi-title">💵 Benefici Net Total</div><div class="kpi-value" id="stat-net">0,00</div></div>
+            </div>
+
+            <div class="section-title">📊 Desglossament de Benefici Net per...</div>
+            <h4 style="margin-bottom: 10px; color: #666;">🌐 Per Plataforma</h4>
+            <div class="breakdown-grid" id="breakdown-plataformes"></div>
+
+            <h4 style="margin: 20px 0 10px 0; color: #666;">🗺️ Per País</h4>
+            <div class="breakdown-grid" id="breakdown-paisos"></div>
+
+            <h4 style="margin: 20px 0 10px 0; color: #666;">🪙 Per Divisa Original</h4>
+            <div class="breakdown-grid" id="breakdown-divises"></div>
+        </div>
+
+        <div id="tab-recordatoris" class="tab-content">
+            <div style="text-align: center; padding: 20px">
+                <h2 style="color: #333; margin-bottom: 10px">🔔 Recordatoris d'entrega</h2>
+                <p id="recordatorisInfo" style="color: #666; margin-bottom: 20px"></p>
+            </div>
+
+            <div class="table-container" style="margin: 0 20px 20px 20px;">
+                <table id="recordatorisTable">
+                    <thead>
+                    <tr>
+                        <th style="width: 15%; text-align: center;">🚨 Prioritat</th>
+                        <th style="width: 20%; text-align: center;">👤 Client</th>
+                        <th style="width: 15%; text-align: center;">📆 Data d'entrega</th>
+                        <th style="width: 10%; text-align: center;">🗓️ Dies restants</th>
+                        <th style="width: 40%; text-align: center;">💬 Missatge</th>
+                    </tr>
+                    </thead>
+                    <tbody id="recordatorisBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-configuracio" class="tab-content">
+            <div style="max-width: 800px; margin: 0 auto; padding: 20px;">
+                <h2 style="margin-bottom: 20px; color: #333;">⚙️ Configuració del Compte</h2>
+
+                <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px;">
+                    <h3 style="font-size: 16px; color: #2196F3; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px;">El meu Perfil</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <div class="form-group">
+                                <label>Nom d'usuari actual</label>
+                                <input type="text" id="cfg_nomActual" disabled style="background: #f5f5f5;">
+                            </div>
+                            <div class="form-group">
+                                <label>Nou nom d'usuari</label>
+                                <input type="text" id="cfg_nouNom" placeholder="Introdueix el nou nom">
+                            </div>
+                            <button class="btn btn-primary" onclick="desarNomUsuari()" style="width: 100%;">Desar Nom</button>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>Correu electrònic actual</label>
+                                <input type="text" id="cfg_correuActual" disabled style="background: #f5f5f5;">
+                            </div>
+                            <div class="form-group">
+                                <label>Nou correu electrònic</label>
+                                <input type="email" id="cfg_nouCorreu" placeholder="Introdueix el nou correu">
+                            </div>
+                            <button class="btn btn-primary" onclick="solicitarCanviCorreu()" style="width: 100%;">Canviar Correu</button>
+                        </div>
+                    </div>
+
+                    <hr style="margin: 25px 0; border: none; border-top: 1px solid #eee;">
+
+                    <h3 style="font-size: 16px; color: #f44336; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px;">Seguretat</h3>
+                    <div class="form-group">
+                        <label>Contrassenya actual</label>
+                        <input type="password" id="cfg_passActual">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>Nova contrassenya</label>
+                            <input type="password" id="cfg_passNova">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirmar nova contrassenya</label>
+                            <input type="password" id="cfg_passConfirmacio">
+                        </div>
+                    </div>
+                    <button class="btn btn-warning" onclick="canviarContrassenya()" style="width: 100%; margin-top: 10px;">Canviar Contrassenya</button>
+                </div>
+
+                <div id="seccioAdmin" style="display: none; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <h3 style="font-size: 16px; color: #333; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px;">👑 Gestió d'Usuaris (Admin)</h3>
+                    <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                        <table id="taulaUsuaris">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nom Usuari</th>
+                                <th>Correu</th>
+                                <th>Rol</th>
+                                <th>Accions</th>
+                            </tr>
+                            </thead>
+                            <tbody id="cosTaulaUsuaris"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; text-align: right;">
+                    <button class="btn btn-danger" onclick="tancarSessio()">🚪 Tancar la sessió</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-bar">
+        <span>Comandes: <strong id="totalComandes">0</strong></span>
+        <span id="estatDivises" class="status-ok">● Sincronitzat</span>
+    </div>
+</div>
+
+<div id="modalFinancer" class="modal-overlay" onclick="if(event.target==this) tancarDetallFinancer()">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Detall financer: <span id="modalClientNom" style="font-weight: 400;"></span></h3>
+            <button class="btn-close" onclick="tancarDetallFinancer()">×</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="financa-row">
+                <span>Ingressos bruts:</span>
+                <strong id="modalBrut">0,00 €</strong>
+            </div>
+
+            <div class="financa-row negatiu">
+                <span>Comissió plataforma:</span>
+                <strong id="modalComissio">-0,00 €</strong>
+            </div>
+
+            <div class="financa-row highlight">
+                <span>Benefici brut:</span>
+                <strong id="modalBeneficiBrut">0,00 €</strong>
+            </div>
+
+            <div class="financa-row negatiu">
+                <span>IVA a pagar (hisenda):</span>
+                <strong id="modalIva">-0,00 €</strong>
+            </div>
+
+            <div class="financa-row total">
+                <span>BENEFICI NET REAL:</span>
+                <strong id="modalNet">0,00 €</strong>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="tancarDetallFinancer()">Tancar</button>
+        </div>
+    </div>
+</div>
+
+<div id="menuContextualClients" style="
+    position: absolute;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 2000;
+    display: none;
+    min-width: 200px;
+    padding: 5px 0;
+">
+    <div class="menu-item" onclick="modificarClient()" style="padding: 10px 20px; cursor: pointer; font-size: 14px; border-bottom: 1px solid #f0f0f0;">
+        ✏️ Modificar comanda
+    </div>
+    <div class="menu-item" onclick="obrirDetallFinancer()" style="padding: 10px 20px; cursor: pointer; font-size: 14px; border-bottom: 1px solid #f0f0f0;">
+        💰 Detall financer
+    </div>
+    <div class="menu-item" onclick="eliminarClient()" style="padding: 10px 20px; cursor: pointer; font-size: 14px; color: #f44336;">
+        🗑️ Eliminar comanda
+    </div>
+</div>
+
+<style>
+    .menu-item:hover { background: #f5f5f5; }
+</style>
+
+<script>
+    const API = "http://localhost:8081/api";
+    let clientSeleccionat = null;
+    let mapServeis = {};
+    let statsData = null;
+    let taxRates = { 'EUR': 1 };
+
+    if (localStorage.getItem('jwt')) iniciarApp();
+
+    async function ferLogin() {
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+        try {
+            const res = await fetch(`${API}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nomUsuari: user, contrassenya: pass })
+            });
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            localStorage.setItem('jwt', data.token);
+            localStorage.setItem('user', data.nom_usuari);
+            iniciarApp();
+        } catch (e) {
+            document.getElementById('errorMsg').style.display = 'block';
+        }
+    }
+
+    async function iniciarApp() {
+        try {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('app').style.display = 'flex';
+            document.getElementById('userDisplay').innerText = localStorage.getItem('user') || 'Usuari';
+
+            await carregarLlistesEnums();
+            await carregarTaxesCanvi();
+            await carregarFiltrePaisos();
+            await carregarClients();
+            await carregarEstadistiques();
+            await carregarRecordatoris();
+            await carregarConfiguracio();
+        } catch (e) {
+            console.error("Error iniciant l'app:", e);
+        }
+    }
+
+    function tancarSessio() {
+        localStorage.clear();
+        location.reload();
+    }
+
+    function gestionarErrorAutenticacio(res) {
+        if (res.status === 401 || res.status === 403) {
+            console.warn("⚠️ Sessió caducada o no autoritzada. Tornant al login...");
+            localStorage.clear();
+            sessionStorage.clear();
+            location.reload();
+            throw new Error("Sessió caducada");
+        }
+    }
+
+    async function apiGet(url) {
+        const res = await fetch(`${API}${url}`, { headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt')}` } });
+        gestionarErrorAutenticacio(res);
+        if (!res.ok) throw new Error(`Error API: ${res.status}`);
+        return res.json();
+    }
+
+    async function apiGetPublic(url) {
+        const res = await fetch(`${API}${url}`);
+        if (!res.ok) throw new Error('Error API');
+        return res.json();
+    }
+
+    async function apiPost(url, data) {
+        const res = await fetch(`${API}${url}`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt')}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        gestionarErrorAutenticacio(res);
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({error: 'Error desconegut'}));
+            throw new Error(err.error || `Error API: ${res.status}`);
+        }
+        return res.json();
+    }
+
+    async function apiPut(url, data) {
+        const res = await fetch(`${API}${url}`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt')}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        gestionarErrorAutenticacio(res);
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({error: 'Error desconegut'}));
+            throw new Error(err.error || `Error API: ${res.status}`);
+        }
+        return res.json();
+    }
+
+    async function apiDelete(url) {
+        const res = await fetch(`${API}${url}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt')}` } });
+        gestionarErrorAutenticacio(res);
+        if (!res.ok) throw new Error(`Error API: ${res.status}`);
+    }
+
+    function setText(id, valor) {
+        const element = document.getElementById(id);
+        if (element) element.innerText = valor;
+    }
+
+    function normalitzarDivisa(divisa) {
+        if (!divisa) return 'EUR';
+        if (divisa === 'EURO') return 'EUR';
+        return divisa;
+    }
+
+    function formatMoneda(valor, divisa = 'EUR') {
+        const codi = normalitzarDivisa(divisa);
+        if (!valor) return '0,00 ' + divisa;
+
+        const valorNumeric = parseFloat(valor);
+        if (isNaN(valorNumeric)) return '0,00' + codi;
+
+        try {
+            return new Intl.NumberFormat('ca-ES', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(valorNumeric) + ' ' + codi;
+        } catch (e) {
+            return valorNumeric.toFixed(2).replace('.', ',') + ' ' + codi;
+        }
+    }
+
+    async function carregarLlistesEnums() {
+        try {
+            const paisos = await apiGetPublic('/public/paisos');
+            const selectPais = document.getElementById('f_pais');
+            if (selectPais) {
+                selectPais.innerHTML = '<option value="">-- Selecciona --</option>';
+                paisos.forEach(p => { selectPais.innerHTML += `<option value="${p.codi}">${p.nom}</option>`; });
+            }
+
+            const divises = await apiGetPublic('/public/divises');
+            const selectDivisa = document.getElementById('f_divisa');
+            if (selectDivisa) {
+                selectDivisa.innerHTML = '<option value="">-- Selecciona --</option>';
+                divises.forEach(d => { selectDivisa.innerHTML += `<option value="${d.codi}">${d.nom}</option>`; });
+            }
+
+            const serveisRes = await apiGetPublic('/public/serveis');
+            mapServeis = serveisRes || {};
+        } catch (e) {
+            console.error('Error carregant enums:', e);
+        }
+    }
+
+    document.getElementById('f_plataforma').addEventListener('change', function() {
+        const plataforma = this.value;
+        const selectServei = document.getElementById('f_servei');
+        const inputPreu = document.getElementById('f_preu');
+        const inputHores = document.getElementById('f_hores');
+
+        selectServei.innerHTML = '<option value="">-- Selecciona el servei --</option>';
+        selectServei.disabled = true;
+
+        if (plataforma && mapServeis[plataforma]) {
+            selectServei.disabled = false;
+            mapServeis[plataforma].forEach(servei => {
+                selectServei.innerHTML += `<option value="${servei}">${servei}</option>`;
+            });
+        }
+
+        if (plataforma === 'UPWORK') {
+            inputPreu.disabled = true; inputPreu.value = '';
+            inputHores.disabled = false;
+        } else {
+            inputPreu.disabled = false;
+            inputHores.disabled = true; inputHores.value = '';
+        }
+    });
+
+    async function carregarTaxesCanvi() {
+        try {
+            const res = await apiGet('/divises/taxes');
+            taxRates = res.taxes || { 'EUR': 1 };
+            omplirSelectorDivises();
+        } catch (e) {
+            taxRates = { 'EUR': 1 };
+            omplirSelectorDivises();
+        }
+    }
+
+    function omplirSelectorDivises() {
+        const select = document.getElementById('globalCurrency');
+        if (!select) return;
+        select.innerHTML = '';
+        const taxRatesNormalitzades = {};
+        Object.keys(taxRates).forEach(codi => {
+            taxRatesNormalitzades[normalitzarDivisa(codi)] = taxRates[codi];
+        });
+        taxRates = taxRatesNormalitzades;
+        const codis = Object.keys(taxRates);
+        const divisaPerDefecte = codis.includes('EUR') ? 'EUR' : (codis.includes('EURO') ? 'EURO' : codis[0]);
+        codis.forEach(codi => {
+            select.innerHTML += `<option value="${codi}" ${codi === divisaPerDefecte ? 'selected' : ''}>${codi}</option>`;
+        });
+    }
+
+    async function carregarFiltrePaisos() {
+        try {
+            const paisos = await apiGet('/public/paisos');
+            const selectPais = document.getElementById('filtrePais');
+            if (!selectPais) return;
+            selectPais.innerHTML = '<option value="">Tots</option>';
+            paisos.forEach(pais => {
+                const option = document.createElement('option');
+                option.value = pais.codi;
+                option.textContent = pais.nom;
+                selectPais.appendChild(option);
+            });
+        } catch (e) {
+            console.error("Error carregant països:", e);
+        }
+    }
+
+    async function carregarClients() {
+        try {
+            const text = document.getElementById('filtreText')?.value || '';
+            const plataforma = document.getElementById('filtrePlataforma')?.value || '';
+            const estat = document.getElementById('filtreEstat')?.value || '';
+            const pais = document.getElementById('filtrePais')?.value || '';
+
+            const params = new URLSearchParams();
+            if (text) params.append('text', text);
+            if (plataforma) params.append('plataforma', plataforma);
+            if (estat) params.append('estat', estat);
+            if (pais) params.append('pais', pais);
+
+            const queryString = params.toString() ? `?${params.toString()}` : '';
+            const clients = await apiGet(`/clients${queryString}`);
+            renderClients(clients);
+        } catch (e) {
+            console.error("Error carregant clients:", e);
+        }
+    }
+
+    function renderClients(clients) {
+        const tbody = document.getElementById('clientsBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (!clients || clients.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px; color: #666;">No s\'han trobat clients amb aquests filtres</td></tr>';
+            return;
+        }
+
+        clients.forEach(client => {
+            const tr = document.createElement('tr');
+            const pais = client.pais ? (client.pais.nom || client.pais.nomPais || client.pais) : '-';
+            const beneficiNet = formatMoneda(client.beneficiNet, client.divisa);
+            const estat = client.estat || 'PENDENT';
+
+            let colorEstat = '#6c757d';
+            if (estat === 'ENTREGADA') colorEstat = '#28a745';
+            if (estat === 'CANCELADA') colorEstat = '#dc3545';
+            if (estat === 'PENDENT') colorEstat = '#ffc107';
+
+            tr.innerHTML = `
+                <td>${client.id}</td>
+                <td style="font-weight: 500;">${client.nomClient || '-'}</td>
+                <td>${client.contacte || '-'}</td>
+                <td>${client.serveiSolicitat || '-'}</td>
+                <td>${pais}</td>
+                <td style="color: #4CAF50; font-weight: bold;">${beneficiNet}</td>
+                <td><span style="color: ${colorEstat}; font-weight: bold;">${estat}</span></td>
+            `;
+            tr.style.cursor = 'pointer';
+            tr.onclick = (e) => { e.stopPropagation(); carregarClientAlFormulari(client, tr); };
+
+            // ✅ Guardem les dades del client a la fila per al menú contextual
+            tr._clientData = client;
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    function carregarClientAlFormulari(client, trElement) {
+        clientSeleccionat = client;
+        document.querySelectorAll('#clientsBody tr').forEach(r => r.classList.remove('selected'));
+        if (trElement) trElement.classList.add('selected');
+
+        document.getElementById('f_nom').value = client.nomClient || '';
+        document.getElementById('f_plataforma').value = client.contacte || '';
+        if (client.pais) document.getElementById('f_pais').value = client.pais.codi || client.pais.id || client.pais;
+        document.getElementById('f_divisa').value = client.divisa || 'EUR';
+        document.getElementById('f_preu').value = client.preuIntroduit || '';
+        document.getElementById('f_hores').value = client.numHoresTreballades || '';
+        document.getElementById('f_dataRebuda').value = client.dataRebuda || '';
+        document.getElementById('f_dataPrevista').value = client.dataEntregaPrevista || '';
+        document.getElementById('f_dataFinal').value = client.dataEntregaFinal || '';
+        document.getElementById('f_estat').value = client.estat || 'PENDENT';
+
+        const beneficiNet = client.beneficiNet ? client.beneficiNet.toFixed(2) + ' €' : '0,00 €';
+        document.getElementById('f_benefici').textContent = beneficiNet;
+
+        const plataforma = client.contacte;
+        const selectServei = document.getElementById('f_servei');
+        const inputPreu = document.getElementById('f_preu');
+        const inputHores = document.getElementById('f_hores');
+
+        if (selectServei) {
+            selectServei.innerHTML = '<option value="">-- Selecciona el servei --</option>';
+            if (plataforma && mapServeis[plataforma]) {
+                selectServei.disabled = false;
+                mapServeis[plataforma].forEach(servei => {
+                    const selected = servei === client.serveiSolicitat ? 'selected' : '';
+                    selectServei.innerHTML += `<option value="${servei}" ${selected}>${servei}</option>`;
+                });
+            } else {
+                selectServei.disabled = true;
+            }
+        }
+
+        if (plataforma === 'UPWORK') {
+            if (inputPreu) inputPreu.disabled = true;
+            if (inputHores) inputHores.disabled = false;
+        } else {
+            if (inputPreu) inputPreu.disabled = false;
+            if (inputHores) inputHores.disabled = true;
+        }
+    }
+
+    function aplicarFiltres() { carregarClients(); }
+    function netejarFiltres() {
+        document.getElementById('filtreText').value = '';
+        document.getElementById('filtrePlataforma').value = '';
+        document.getElementById('filtreEstat').value = '';
+        document.getElementById('filtrePais').value = '';
+        carregarClients();
+    }
+
+    function nouClient() {
+        clientSeleccionat = null;
+        document.querySelectorAll('#clientsBody tr').forEach(r => r.classList.remove('selected'));
+        ['f_nom','f_servei','f_preu','f_hores','f_dataRebuda','f_dataPrevista','f_dataFinal'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.value = '';
+        });
+        ['f_plataforma','f_pais'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.value = '';
+        });
+        const elDivisa = document.getElementById('f_divisa'); if (elDivisa) elDivisa.value = 'EUR';
+        const elEstat = document.getElementById('f_estat'); if (elEstat) elEstat.value = 'PENDENT';
+        const elBenefici = document.getElementById('f_benefici'); if (elBenefici) elBenefici.innerText = '0,00 €';
+
+        const selectServei = document.getElementById('f_servei');
+        if (selectServei) { selectServei.innerHTML = '<option value="">-- Selecciona primer una plataforma --</option>'; selectServei.disabled = true; }
+        const elPreu = document.getElementById('f_preu'); if (elPreu) elPreu.disabled = false;
+        const elHores = document.getElementById('f_hores'); if (elHores) elHores.disabled = true;
+    }
+
+    function recollirDadesFormulari() {
+        const getVal = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+        return {
+            nomClient: getVal('f_nom'),
+            contacte: getVal('f_plataforma') || null,
+            serveiSolicitat: getVal('f_servei') || null,
+            pais: getVal('f_pais') || null,
+            divisa: getVal('f_divisa'),
+            preuIntroduit: parseFloat(getVal('f_preu')) || 0,
+            numHoresTreballades: parseInt(getVal('f_hores')) || 0,
+            dataRebuda: getVal('f_dataRebuda') || null,
+            dataEntregaPrevista: getVal('f_dataPrevista') || null,
+            dataEntregaFinal: getVal('f_dataFinal') || null,
+            estat: getVal('f_estat')
+        };
+    }
+
+    async function desarClient() {
+        const data = recollirDadesFormulari();
+        if (!data.nomClient) { alert('El nom del client és obligatori'); return; }
+        if (!data.contacte) { alert('Has de seleccionar una plataforma'); return; }
+        if (!data.serveiSolicitat) { alert('Has de seleccionar un servei'); return; }
+        if (!data.pais) { alert('Has de seleccionar un país'); return; }
+        try {
+            await apiPost('/clients', data);
+            alert('✅ Client desat correctament');
+            await carregarClients();
+            await carregarEstadistiques();
+        } catch (e) { alert('❌ Error en desar: ' + e.message); }
+    }
+
+    async function modificarClient() {
+        if (!clientSeleccionat) { alert('Selecciona un client primer'); return; }
+        const data = recollirDadesFormulari();
+        if (!data.nomClient) { alert('El nom del client és obligatori'); return; }
+        try {
+            await apiPut(`/clients/${clientSeleccionat.id}`, data);
+            alert('✅ Client modificat correctament');
+            await carregarClients();
+            await carregarEstadistiques();
+        } catch (e) { alert('❌ Error en modificar: ' + e.message); }
+    }
+
+    async function eliminarClient() {
+        if (!clientSeleccionat) { alert('Selecciona un client primer'); return; }
+        if (!confirm(`Segur que vols eliminar "${clientSeleccionat.nomClient}"?`)) return;
+        try {
+            await apiDelete(`/clients/${clientSeleccionat.id}`);
+            alert('✅ Client eliminat');
+            nouClient();
+            await carregarClients();
+            await carregarEstadistiques();
+        } catch (e) { alert('❌ Error en eliminar: ' + e.message); }
+    }
+
+    function obrirDetallFinancer() {
+        if (!clientSeleccionat) { alert('Primer has de seleccionar una comanda de la taula'); return; }
+        const c = clientSeleccionat;
+        const divisa = c.divisa || 'EUR';
+        setText('modalClientNom', c.nomClient);
+        setText('modalBrut', formatMoneda(c.baseImposable, divisa));
+        let textComissio = formatMoneda(c.comissioImport, divisa);
+        if (c.comissioPercentatge !== null && c.comissioPercentatge !== undefined) textComissio += ` (${Number(c.comissioPercentatge)}%)`;
+        setText('modalComissio', "- " + textComissio);
+        setText('modalBeneficiBrut', formatMoneda(c.beneficiBrut, divisa));
+        let textIva = formatMoneda(c.ivaImport, divisa);
+        if (c.ivaPercentatge !== null && c.ivaPercentatge !== undefined) textIva += ` (${Number(c.ivaPercentatge)}%)`;
+        setText('modalIva', "- " + textIva);
+        setText('modalNet', formatMoneda(c.beneficiNet, divisa));
+        document.getElementById('modalFinancer').style.display = 'flex';
+    }
+
+    function tancarDetallFinancer() {
+        document.getElementById('modalFinancer').style.display = 'none';
+    }
+
+    async function carregarEstadistiques() {
+        try {
+            statsData = await apiGet('/estadistiques/resum');
+
+            setText('kpi-total', statsData.totalClients || 0);
+            setText('kpi-pendents', statsData.comandesPendents || 0);
+            setText('kpi-entregades', statsData.comandesEntregades || 0);
+            setText('kpi-cancelades', statsData.comandesCancelades || 0);
+            setText('kpi-mes', statsData.projectesAquestMes || 0);
+            setText('kpi-hores', statsData.horesTotals || 0);
+
+            setText('dash-volum-total', formatMoneda(statsData.ingressosTotalsEuros || 0, 'EUR'));
+            setText('dash-comissions', formatMoneda(statsData.totalComissionsEuros || 0, 'EUR'));
+            setText('dash-brut', formatMoneda(statsData.beneficiBrutTotalEuros, 'EUR'));
+            setText('dash-impostos', formatMoneda(statsData.impostosTotalEuros, 'EUR'));
+            setText('dash-net', formatMoneda(statsData.beneficiNetTotalEuros, 'EUR'));
+
+            actualitzarEstadistiques();
+        } catch (e) {
+            console.error("Error carregant estadístiques:", e);
+        }
+    }
+
+    function actualitzarEstadistiques() {
+        if (!statsData) return;
+        const divisa = document.getElementById('globalCurrency')?.value || 'EUR';
+        const taxa = taxRates[divisa] || 1;
+
+        const convert = (valorEur) => formatMoneda((valorEur || 0) * taxa, divisa);
+
+        setText('stat-ingressos-totals', convert(statsData.ingressosTotalsEuros || 0));
+        setText('stat-comissions', convert(statsData.totalComissionsEuros || 0));
+        setText('stat-brut', convert(statsData.beneficiBrutTotalEuros));
+        setText('stat-impostos', convert(statsData.impostosTotalEuros));
+        setText('stat-net', convert(statsData.beneficiNetTotalEuros));
+
+        if (statsData.clientsPerPlataforma) {
+            renderBreakdown('breakdown-plataformes', statsData.clientsPerPlataforma, taxa, divisa, 'comptes');
+        }
+        if (statsData.clientsPerPais) {
+            renderBreakdown('breakdown-paisos', statsData.clientsPerPais, taxa, divisa, 'comptes');
+        }
+        if (statsData.beneficiNetPerDivisa) {
+            renderBreakdown('breakdown-divises', statsData.beneficiNetPerDivisa, taxa, divisa, 'moneda');
+        }
+    }
+
+    function renderBreakdown(containerId, dataMap, taxa, divisaGlobal, tipus) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        if (!dataMap || typeof dataMap !== 'object' || Object.keys(dataMap).length === 0) {
+            container.innerHTML = '<div style="color:#999; padding: 10px;">Sense dades</div>';
+            return;
+        }
+        Object.entries(dataMap).forEach(([key, value]) => {
+            let textValue;
+            if (tipus === 'moneda') {
+                try { textValue = new Intl.NumberFormat('ca-ES', { style: 'currency', currency: normalitzarDivisa(key) }).format(value || 0); }
+                catch (e) { textValue = (value || 0) + ' ' + key; }
+            } else { textValue = value || 0; }
+            container.innerHTML += `<div class="mini-card"><div class="mini-card-title">${key}</div><div class="mini-card-value">${textValue}</div></div>`;
+        });
+    }
+
+    async function carregarRecordatoris() {
+        try {
+            const recordatoris = await apiGet('/recordatoris');
+            renderRecordatoris(recordatoris);
+            const infoEl = document.getElementById('recordatorisInfo');
+            if (infoEl) {
+                const total = recordatoris.length;
+                const urgents = recordatoris.filter(r => r.prioritat === 'URGENT' || r.prioritat === 'ENDARRERIDA').length;
+                if (total === 0) { infoEl.innerText = "No hi ha entregues pendents"; infoEl.style.color = '#666'; }
+                else if (urgents > 0) { infoEl.innerText = `Hi ha ${total} entregues que necessiten atenció (${urgents} crítiques)`; infoEl.style.color = '#d32f2f'; }
+                else { infoEl.innerText = `Hi ha ${total} entregues properes`; infoEl.style.color = '#1976d2'; }
+            }
+        } catch (e) { console.error("Error carregant recordatoris:", e); }
+    }
+
+    function renderRecordatoris(recordatoris) {
+        const tbody = document.getElementById('recordatorisBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        if (recordatoris.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: #999;">No hi ha recordatoris pendents</td></tr>';
+            return;
+        }
+        recordatoris.forEach(r => {
+            const tr = document.createElement('tr');
+            tr.className = 'recordatori-row ' + getPrioritatClass(r.prioritat);
+            const dataFormatada = formatDate(r.dataEntrega);
+            tr.innerHTML = `
+                <td style="text-align: center; font-weight: ${r.diesRestants <= 3 ? 'bold' : 'normal'};">${getPrioritatText(r.prioritat)}</td>
+                <td style="text-align: center;">${r.nomClient}</td>
+                <td style="text-align: center;">${dataFormatada}</td>
+                <td style="text-align: center; font-weight: ${r.diesRestants <= 3 ? 'bold' : 'normal'};">${r.diesRestants}</td>
+                <td style="text-align: center;">${r.missatge}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function getPrioritatClass(prioritat) {
+        switch(prioritat) {
+            case 'ENDARRERIDA': return 'prioritat-endarrerida';
+            case 'URGENT': return 'prioritat-urgent';
+            case 'PROPERA': return 'prioritat-propera';
+            case 'NORMAL': return 'prioritat-normal';
+            case 'LLUNYANA': return 'prioritat-llunyana';
+            default: return '';
+        }
+    }
+
+    function getPrioritatText(prioritat) {
+        switch(prioritat) {
+            case 'ENDARRERIDA': return 'Endarrerida';
+            case 'URGENT': return 'Urgent';
+            case 'PROPERA': return 'Entrega propera';
+            case 'NORMAL': return 'Normal';
+            case 'LLUNYANA': return 'Llunyana';
+            default: return prioritat;
+        }
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+    }
+
+    function canviarPestanya(nom) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelector(`.tab[data-tab="${nom}"]`).classList.add('active');
+        document.getElementById(`tab-${nom}`).classList.add('active');
+    }
+
+    async function carregarConfiguracio() {
+        try {
+            const res = await apiGet('/usuaris/me');
+            document.getElementById('cfg_nomActual').value = res.nomUsuari || '';
+            document.getElementById('cfg_correuActual').value = res.correu || '';
+            if (res.esAdmin) {
+                document.getElementById('seccioAdmin').style.display = 'block';
+                await carregarTaulaUsuaris();
+            }
+        } catch (e) { console.error("Error carregant configuració:", e); }
+    }
+
+    async function desarNomUsuari() {
+        const nouNom = document.getElementById('cfg_nouNom').value.trim();
+        if (!nouNom) return alert('El nom no pot estar buit');
+        try {
+            await apiPut('/usuaris/me/nom', { nouNom });
+            alert('✅ Nom actualitzat correctament');
+            document.getElementById('cfg_nomActual').value = nouNom;
+            document.getElementById('cfg_nouNom').value = '';
+            await carregarConfiguracio();
+        } catch (e) { alert('❌ Error: ' + e.message); }
+    }
+
+    async function solicitarCanviCorreu() {
+        const nouCorreu = document.getElementById('cfg_nouCorreu').value.trim();
+        if (!nouCorreu || !nouCorreu.includes('@')) return alert('Introdueix un correu vàlid');
+        try {
+            await apiPut('/usuaris/me/correu', { nouCorreu });
+            alert('✅ S\'ha enviat un token de verificació al nou correu');
+            document.getElementById('cfg_nouCorreu').value = '';
+        } catch (e) { alert('❌ Error: ' + e.message); }
+    }
+
+    async function canviarContrassenya() {
+        const actual = document.getElementById('cfg_passActual').value;
+        const nova = document.getElementById('cfg_passNova').value;
+        const confirmacio = document.getElementById('cfg_passConfirmacio').value;
+        if (!actual || !nova || !confirmacio) return alert('Omple tots els camps de contrassenya');
+        if (nova !== confirmacio) return alert('Les contrasenyes noves no coincideixen');
+        try {
+            await apiPut('/usuaris/me/contrassenya', { actual, nova, confirmacio });
+            alert('✅ Contrassenya canviada correctament');
+            document.getElementById('cfg_passActual').value = '';
+            document.getElementById('cfg_passNova').value = '';
+            document.getElementById('cfg_passConfirmacio').value = '';
+        } catch (e) { alert('❌ Error: ' + e.message); }
+    }
+
+    async function carregarTaulaUsuaris() {
+        try {
+            const usuaris = await apiGet('/usuaris/tots');
+            const tbody = document.getElementById('cosTaulaUsuaris');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (!usuaris || usuaris.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">No hi ha usuaris registrats</td></tr>';
+                return;
+            }
+            usuaris.forEach(u => {
+                const tr = document.createElement('tr');
+                const esAdmin = u.rol === 'ADMINISTRADOR' || u.rol === 'ADMIN';
+                const colorRol = esAdmin ? '#f44336' : '#4CAF50';
+                tr.innerHTML = `
+                    <td>${u.id}</td>
+                    <td>${u.nomUsuari}</td>
+                    <td>${u.correuElectronic}</td>
+                    <td><span style="font-weight: bold; color: ${colorRol}">${u.rol}</span></td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" onclick="canviarRolUsuari(${u.id}, 'ADMINISTRADOR')">Fer Admin</button>
+                        <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" onclick="canviarRolUsuari(${u.id}, 'USUARI')">Fer Usuari</button>
+                        <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="eliminarUsuari(${u.id})">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (e) { console.error("Error carregant usuaris:", e); }
+    }
+
+    async function canviarRolUsuari(id, nouRol) {
+        if (!confirm(`Segur que vols convertir aquest usuari en ${nouRol}?`)) return;
+        try {
+            await apiPut(`/usuaris/${id}/rol`, { rol: nouRol });
+            alert('✅ Rol actualitzat');
+            await carregarTaulaUsuaris();
+        } catch (e) { alert('❌ Error: ' + e.message); }
+    }
+
+    async function eliminarUsuari(id) {
+        if (!confirm('⚠️ Segur que vols eliminar aquest usuari permanentment?')) return;
+        try {
+            await apiDelete(`/usuaris/${id}`);
+            alert('✅ Usuari eliminat');
+            await carregarTaulaUsuaris();
+        } catch (e) { alert('❌ Error: ' + e.message); }
+    }
+
+    function exportarClients() {
+        const formats = [
+            { nom: 'CSV', url: '/export/csv', tipus: 'text/csv' },
+            { nom: 'Excel', url: '/export/excel', tipus: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+            { nom: 'JSON', url: '/export/json', tipus: 'application/json' },
+            { nom: 'PDF', url: '/export/pdf', tipus: 'application/pdf' }
+        ];
+        let menu = document.getElementById('exportMenu');
+        if (!menu) {
+            menu = document.createElement('div');
+            menu.id = 'exportMenu';
+            menu.style.cssText = 'position: absolute; background: white; border: 1px solid #ddd; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; display: none; min-width: 150px;';
+            document.body.appendChild(menu);
+        }
+        menu.innerHTML = '';
+        formats.forEach(format => {
+            const item = document.createElement('div');
+            item.style.cssText = 'padding: 12px 15px; cursor: pointer; border-bottom: 1px solid #f0f0f0; font-size: 14px;';
+            item.innerText = '📄 ' + format.nom;
+            item.onmouseover = () => item.style.background = '#f5f5f5';
+            item.onmouseout = () => item.style.background = 'white';
+            item.onclick = () => descarregarFitxer(format);
+            menu.appendChild(item);
+        });
+        const btn = event.target;
+        const rect = btn.getBoundingClientRect();
+        menu.style.left = rect.left + 'px';
+        menu.style.top = (rect.bottom + 5) + 'px';
+        menu.style.display = 'block';
+        setTimeout(() => {
+            document.addEventListener('click', function tancar(e) {
+                if (!menu.contains(e.target) && e.target !== btn) {
+                    menu.style.display = 'none';
+                    document.removeEventListener('click', tancar);
+                }
+            });
+        }, 100);
+    }
+
+    async function descarregarFitxer(format) {
+        try {
+            const token = localStorage.getItem('jwt');
+            const response = await fetch(`${API}${format.url}`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`Error ${response.status}: ${errorText || 'Error desconegut'}`);
+            }
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'clients_' + new Date().toISOString().split('T')[0] + '.' + getExtension(format.nom);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            document.getElementById('exportMenu').style.display = 'none';
+        } catch (e) {
+            console.error('Error complet:', e);
+            alert('❌ Error descarregant: ' + e.message);
+        }
+    }
+
+    function getExtension(nomFormat) {
+        switch(nomFormat) {
+            case 'CSV': return 'csv';
+            case 'Excel': return 'xlsx';
+            case 'JSON': return 'json';
+            case 'PDF': return 'pdf';
+            default: return 'txt';
+        }
+    }
+
+    document.addEventListener('click', function(event) {
+        // Excloure TOTS els elements interactius on NO volem deseleccionar mai
+        if (event.target.closest('#menuContextualClients')) return;
+        if (event.target.closest('.form-container')) return;
+        if (event.target.closest('.top-bar')) return;
+        if (event.target.closest('.tabs')) return;
+        if (event.target.closest('.bottom-bar')) return;
+        if (event.target.closest('.table-container')) return;
+        if (event.target.closest('#modalFinancer')) return;
+
+        const esFilaDeTaula = event.target.closest('tr');
+
+        if (!esFilaDeTaula) {
+            document.querySelectorAll('#clientsBody tr.selected').forEach(tr => tr.classList.remove('selected'));
+            clientSeleccionat = null;
+            document.querySelectorAll('#cosTaulaUsuaris tr.selected').forEach(tr => tr.classList.remove('selected'));
+
+            const menu = document.getElementById('menuContextualClients');
+            if (menu) menu.style.display = 'none';
+        }
+    });
+
+    const elInputDataFinal = document.getElementById('f_dataFinal');
+    const elSelectEstat = document.getElementById('f_estat');
+
+    if (elInputDataFinal && elSelectEstat) {
+        elInputDataFinal.addEventListener('change', function() {
+            if (this.value) elSelectEstat.value = 'ENTREGADA';
+        });
+
+        elSelectEstat.addEventListener('change', function() {
+            if (this.value === 'ENTREGADA' && !elInputDataFinal.value) {
+                elInputDataFinal.value = new Date().toISOString().split('T')[0];
+            }
+        });
+    }
+
+    const menuContextual = document.getElementById('menuContextualClients');
+    const tbodyClients = document.getElementById('clientsBody');
+
+    if (tbodyClients) {
+        tbodyClients.addEventListener('contextmenu', function(e) {
+            e.preventDefault(); // Evita el menú del navegador
+
+            const fila = e.target.closest('tr');
+            if (!fila) return;
+
+            const clientData = fila._clientData;
+            if (clientData) {
+                carregarClientAlFormulari(clientData, fila);
+            }
+
+            // Mostrar el menú a la posició del ratolí
+            menuContextual.style.left = e.pageX + 'px';
+            menuContextual.style.top = e.pageY + 'px';
+            menuContextual.style.display = 'block';
+        });
+    }
+
+    const renderClientsOriginal = renderClients;
+    renderClients = function(clients) {
+        renderClientsOriginal(clients);
+        document.querySelectorAll('#clientsBody tr').forEach((tr, index) => {
+            if (clients[index]) {
+                tr._clientData = clients[index];
+            }
+        });
+    };
+
+    document.addEventListener('click', function(event) {
+        const menu = document.getElementById('menuContextualClients');
+        const esDinsDelMenu = menu.contains(event.target);
+        const esClicDret = event.button === 2;
+
+        if (!esDinsDelMenu && !esClicDret && menu.style.display === 'block') {
+            menu.style.display = 'none';
+        }
+    });
+
+    const modificarClientOriginal = modificarClient;
+    modificarClient = function() {
+        modificarClientOriginal();
+        document.getElementById('menuContextualClients').style.display = 'none';
+    };
+
+    const eliminarClientOriginal = eliminarClient;
+    eliminarClient = function() {
+        eliminarClientOriginal();
+        document.getElementById('menuContextualClients').style.display = 'none';
+    };
+
+    const obrirDetallFinancerOriginal = obrirDetallFinancer;
+    obrirDetallFinancer = function() {
+        obrirDetallFinancerOriginal();
+        document.getElementById('menuContextualClients').style.display = 'none';
+    };
+</script>
+</body>
+</html>

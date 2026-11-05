@@ -64,13 +64,7 @@ public final class FinestraRecordatoris extends JFrame {
     }
 
     private void configurarLayout() {
-        JPanel panellNord = Panells.capsalera(TemaUI.crearTitol("Recordatoris d'entrega"), TemaUI.crearSubtitol("Projectes que necessiten la teva atenció"));
-
-        JScrollPane scroll = Taules.scroll(panellRecordatoris);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
-
-        add(panellNord, BorderLayout.NORTH);
-        add(scroll, BorderLayout.CENTER);
+        add(panellRecordatoris, BorderLayout.CENTER);
     }
 
     public void refrescar() {

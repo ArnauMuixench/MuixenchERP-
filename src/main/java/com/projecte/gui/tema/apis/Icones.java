@@ -18,10 +18,6 @@ public final class Icones {
 
     private Icones() {}
 
-    /*
-    * @param nomFitxer Nom del fitxer ()
-    * */
-
     public static ImageIcon carregar(String nomFitxer, int mida) {
         String clau = nomFitxer + "_" + mida;
 

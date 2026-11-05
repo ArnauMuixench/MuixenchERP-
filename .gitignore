@@ -40,3 +40,8 @@ build/
 
 ### Windows ###
 desktop.ini
+
+# Fitxers amb credencials i configuració sensible
+src/main/resources/application.yml
+*.yml
+!src/main/resources/application-example.yml

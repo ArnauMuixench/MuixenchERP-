@@ -12,29 +12,23 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-/*
-A FUTUR: En quant s'implementin ServeiPreu i ServeiBenefici, s'hauran d'actualitzar els imports abans
-de desar.
-* */
-
 @Service
 public class ServeiClient {
     private final ClientRepository clientRepository;
     private final ServeiPreu serveiPreu;
+    private final ServeiBenefici serveiBenefici;
 
-    public ServeiClient(ClientRepository clientRepository, ServeiPreu serveiPreu) {
+    public ServeiClient(ClientRepository clientRepository, ServeiPreu serveiPreu, ServeiBenefici serveiBenefici) {
         this.clientRepository = clientRepository;
         this.serveiPreu = serveiPreu;
+        this.serveiBenefici = serveiBenefici;
     }
-
-    //Funcionalitats a futur. Seran usades per actualitzar automàticament els preus i els beneficis.
-    // private final ServeiPreu serveiPreu;
-    // private final ServeiBenefici serveiBenefici;
 
     @Transactional
     public void desar(Client client) {
@@ -86,12 +80,13 @@ public class ServeiClient {
 
         if (client.getContacte() == PlataformaContacte.UPWORK) {
             if (client.getDataEntregaFinal() != null || client.getEstat() == EstatComanda.ENTREGADA) {
-                ServeiPreu.ResultatCalculPreu resultat = serveiPreu.calcularPreuUpwork(
-                        client.getNumHoresTreballades(),
-                        client.getDivisa()
-                );
-                client.setPreuTotalHores(resultat.preuTotal());
-                client.setPreuHoraAplicat(resultat.preuHoraAplicat());
+                BigDecimal preuHora = serveiPreu.obtenirPreuPerHora(client.getDivisa());
+                BigDecimal hores = BigDecimal.valueOf(client.getNumHoresTreballades());
+
+                BigDecimal preuTotal = preuHora.multiply(hores).setScale(2, RoundingMode.HALF_UP);
+
+                client.setPreuTotalHores(preuTotal);
+                client.setPreuHoraAplicat(preuHora);
             } else {
                 client.setPreuTotalHores(BigDecimal.ZERO);
                 client.setPreuHoraAplicat(null);
@@ -102,10 +97,12 @@ public class ServeiClient {
             client.setPreuTotalHores(null);
             client.setPreuHoraAplicat(null);
         }
+
+        System.out.println("CRIDANT AL SERVEI BENEFICI...");
+        serveiBenefici.aplicarBeneficisAlClient(client);
     }
 
     public List<Client> cercarClients(FiltreClient filtre) {
-
         Specification<Client> spec = Specification.where(null);
 
         if (filtre.getNom() != null && !filtre.getNom().isBlank()) {
@@ -149,6 +146,10 @@ public class ServeiClient {
         }
 
         return clientRepository.findAll(spec);
+    }
+
+    public List<Client> cercarClientsFiltrats(String text, PlataformaContacte plataforma, EstatComanda estat, Pais pais) {
+        return clientRepository.cercarClientsFiltrats(text, plataforma, estat, pais);
     }
 
     public long comptarEntreguesAvui() {

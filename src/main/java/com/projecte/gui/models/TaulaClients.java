@@ -11,7 +11,7 @@ public class TaulaClients extends AbstractTableModel{
 
     private static final String[] COLUMNES = {
             "ID", "Nom client", "Plataforma", "Servei", "País",
-            "Preu", "Hores", "Rebuda", "Prevista", "Entrega", "Estat"
+            "Benefici net", "Hores", "Rebuda", "Prevista", "Entrega", "Estat"
     };
 
     private static final int COL_ID = 0;
@@ -19,12 +19,13 @@ public class TaulaClients extends AbstractTableModel{
     private static final int COL_PLATAFORMA = 2;
     private static final int COL_SERVEI = 3;
     private static final int COL_PAIS = 4;
-    private static final int COL_PREU = 5;
+    private static final int COL_BEN_NET = 5;
     private static final int COL_HORES = 6;
     private static final int COL_REBUDA = 7;
     private static final int COL_PREVISTA = 8;
     private static final int COL_ENTREGA = 9;
     private static final int COL_ESTAT = 10;
+    private static final int COL_PRIORITAT = 11;
 
     public TaulaClients(List<Client> dades) {
         this.dades = dades;
@@ -55,7 +56,7 @@ public class TaulaClients extends AbstractTableModel{
     public Class<?> getColumnClass(int columnIndex) {
         return switch (columnIndex) {
             case COL_ID, COL_HORES -> Integer.class;
-            case COL_PREU -> String.class;
+            case COL_BEN_NET -> String.class;
             case COL_REBUDA, COL_PREVISTA, COL_ENTREGA -> java.time.LocalDate.class;
             default -> Object.class;
         };
@@ -71,12 +72,13 @@ public class TaulaClients extends AbstractTableModel{
             case COL_PLATAFORMA -> client.getContacte();
             case COL_SERVEI -> client.getServeiSolicitat();
             case COL_PAIS -> client.getPais();
-            case COL_PREU -> obtenirPreuFormatejat(client);
+            case COL_BEN_NET -> obtenirPreuFormatejat(client);
             case COL_HORES -> client.getNumHoresTreballades();
             case COL_REBUDA -> client.getDataRebuda();
             case COL_PREVISTA -> client.getDataEntregaPrevista();
             case COL_ENTREGA -> client.getDataEntregaFinal();
             case COL_ESTAT -> client.getEstat();
+            case COL_PRIORITAT -> client.getPrioritat();
             default -> null;
         };
     }
@@ -86,7 +88,7 @@ public class TaulaClients extends AbstractTableModel{
             return "-";
         }
 
-        BigDecimal preu = client.obtenirPreuRellevant();
+        BigDecimal preu = client.getBeneficiNet();
         if (preu == null || preu.signum() == 0) {
             return "-";
         }

@@ -24,9 +24,6 @@ public class PanellDashboard extends JPanel {
 
     private TargetaUI cartaRecordatoris;
 
-    //private CartaDashboard cartaBeneficis;
-    //private CartaDashboard cartaBeneficiMensual;
-
     public PanellDashboard(ServeiDashboard serveiDashboard) {
         this.serveiDashboard = serveiDashboard;
 
@@ -49,9 +46,6 @@ public class PanellDashboard extends JPanel {
         cartaEndarrerides = new TargetaUI("endarrerida.svg", "Entregues endarrerides", ColorsUI.ENTREGA_ENDARRERIDA, ColorsUI.TEXT_FOSC);
 
         cartaRecordatoris = new TargetaUI("recordatori.svg", "Recordatoris", ColorsUI.AVIS, ColorsUI.TEXT_FOSC);
-
-        //cartaBeneficis = new TargetaUI("benefici.svg", "Beneficis", ColorsUI.BENEFICIS, ColorsUI.TEXT_FOSC);
-        //cartaBeneficiMensual = new CartaDashboard("benefici.svg", "Beneficis mensuals", ColorsUI.BENEFICIS, ColorsUI.TEXT_FOSC);
     }
 
     private void configurarLayout() {
@@ -88,7 +82,6 @@ public class PanellDashboard extends JPanel {
         actualitzarClients(dto);
         actualitzarEntregues(dto);
         actualitzarRecordatoris(dto);
-        //actualitzarBeneficis(dto);
 
         panellResum.actualitzar(dto);
     }
@@ -110,8 +103,7 @@ public class PanellDashboard extends JPanel {
         cartaRecordatoris.setValor(dto.getRecordatorisPendents());
     }
 
-    /*private void actualitzarBeneficis(DashboardDTO dto) {
-        cartaBeneficis.setValor(dto.getBeneficiTotal());
-        cartaBeneficiMensual.setValor(dto.getBeneficiMensual());
-    }*/
+    public void desseleccionarTot() {
+        panellResum.desseleccionarTaules();
+    }
 }

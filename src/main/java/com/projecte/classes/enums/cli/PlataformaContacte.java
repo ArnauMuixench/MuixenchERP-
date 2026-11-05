@@ -12,16 +12,12 @@ public enum PlataformaContacte {
 
     private final String nomPlataforma;
     private final boolean treballPerHores;
-    private final BigDecimal comissio;
+    private BigDecimal comissio;
 
     PlataformaContacte(String nomPlataforma, boolean treballPerHores, BigDecimal comissio) {
         this.nomPlataforma = nomPlataforma;
         this.treballPerHores = treballPerHores;
         this.comissio = comissio;
-    }
-
-    public boolean cobraPerHores() {
-        return treballPerHores;
     }
 
     @Override

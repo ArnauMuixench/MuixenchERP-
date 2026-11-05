@@ -29,21 +29,33 @@ public class RendererRecordatoris extends DefaultTableCellRenderer {
             return this;
         }
 
+        Color colorFons;
+        Color colorText;
+        boolean negreta;
+
         if (dies < 0) {
-            setBackground(ColorsUI.ENTREGA_ENDARRERIDA);
-            setForeground(ColorsUI.TEXT_CLAR);
+            colorFons = ColorsUI.ENTREGA_ENDARRERIDA;
+            colorText = ColorsUI.TEXT_CLAR;
+            negreta = true;
         } else if (dies == 0) {
-            setBackground(ColorsUI.ENTREGA_AVUI);
-            setForeground(ColorsUI.TEXT_CLAR);
+            colorFons = ColorsUI.ENTREGA_AVUI;
+            colorText = ColorsUI.TEXT_CLAR;
+            negreta = true;
         } else if (dies <= 3) {
-            setBackground(ColorsUI.ENTREGA_MENYS_TRES_DIES);
-            setForeground(ColorsUI.TEXT_FOSC);
+            colorFons = ColorsUI.ENTREGA_MENYS_TRES_DIES;
+            colorText = ColorsUI.TEXT_FOSC;
+            negreta = true;
         } else {
-            setBackground(ColorsUI.ENTREGA_MES_TRES_DIES);
-            setForeground(ColorsUI.TEXT_CLAR);
+            colorFons = ColorsUI.ENTREGA_MES_TRES_DIES;
+            colorText = ColorsUI.TEXT_CLAR;
+            negreta = false;
         }
 
-        setHorizontalAlignment(columna == 0 || columna == 3 ? SwingConstants.CENTER : SwingConstants.LEFT);
+        setBackground(colorFons);
+        setForeground(colorText);
+        setFont(getFont().deriveFont(negreta ? Font.BOLD : Font.PLAIN));
+
+        setHorizontalAlignment(SwingConstants.CENTER);
 
         setFont(getFont().deriveFont(dies <= 3 ? Font.BOLD : Font.PLAIN));
 

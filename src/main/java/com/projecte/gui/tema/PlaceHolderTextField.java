@@ -5,10 +5,6 @@ import com.projecte.gui.tema.apis.ColorsUI;
 import javax.swing.*;
 import java.awt.*;
 
-/*
-* @param JTextField amb suport per a mostrar un text d'ajuda quan el camp està buit
-*/
-
 public class PlaceHolderTextField extends JTextField {
     private String placeHolder;
 

@@ -1,5 +1,6 @@
 package com.projecte.gui.util;
 
+import com.projecte.configuracio.servei.ServeiCanviTaxa;
 import com.projecte.gui.estadistiques.FinestraEstadistiques;
 import com.projecte.gui.exportacio.DialogExportacio;
 import com.projecte.gui.login.*;
@@ -137,14 +138,6 @@ public class Navegador {
         configuracio = tancar(configuracio);
 
         mostrar(principal);
-    }
-
-    public void obrirFinestraEstadistiques() {
-        if (estadistiques == null || !estadistiques.isDisplayable()) {
-            estadistiques = fabricaFinestres.crearEstadistiques(this);
-        } else {
-            mostrar(estadistiques);
-        }
     }
 
     public void obrirRecordatoris() {

@@ -6,6 +6,7 @@ import com.projecte.classes.enums.cli.PlataformaContacte;
 import com.projecte.classes.enums.cli.EstatComanda;
 import com.projecte.configuracio.repositoris.ClientRepository;
 import com.projecte.configuracio.servei.dtos.EstadistiquesDTO;
+import org.apache.poi.poifs.crypt.EncryptionInfo;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -18,9 +19,11 @@ import java.util.Map;
 @Service
 public class ServeiEstadistiques {
     private final ClientRepository clientRepository;
+    private final ServeiCanviTaxa serveiCanviTaxa;
 
-    public ServeiEstadistiques(ClientRepository clientRepository) {
+    public ServeiEstadistiques(ClientRepository clientRepository, ServeiCanviTaxa serveiCanviTaxa) {
         this.clientRepository = clientRepository;
+        this.serveiCanviTaxa = serveiCanviTaxa;
     }
 
     public EstadistiquesDTO obtenirResum() {
@@ -34,61 +37,108 @@ public class ServeiEstadistiques {
         long totalClients = comandesPendents + comandesEntregades + comandesCancelades;
 
         List<Object[]> resultats = clientRepository.sumarIngressosAgrupatsPerDivisa();
-
+        Map<Divisa, BigDecimal> ingressosPerDivisa = new EnumMap<>(Divisa.class);
         BigDecimal totalGlobalEuros = BigDecimal.ZERO;
+
         for (Object[] fila : resultats) {
             Divisa divisa = (Divisa) fila[0];
             BigDecimal totalEnAquestaDivisa = (BigDecimal) fila[1];
 
             if (divisa != null && totalEnAquestaDivisa.compareTo(BigDecimal.ZERO) > 0) {
-                BigDecimal totalConvertitAEuros = totalEnAquestaDivisa
-                        .divide(divisa.getTaxaCanviEuro(), 2, RoundingMode.HALF_UP);
+                ingressosPerDivisa.put(divisa, totalEnAquestaDivisa);
+
+                BigDecimal taxa = serveiCanviTaxa.obtenirTaxa(divisa);
+                BigDecimal totalConvertitAEuros = totalEnAquestaDivisa.divide(taxa, 2, RoundingMode.HALF_UP);
 
                 totalGlobalEuros = totalGlobalEuros.add(totalConvertitAEuros);
             }
         }
 
-        BigDecimal totalGlobalUSD = totalGlobalEuros
-                .multiply(Divisa.USD.getTaxaCanviEuro())
-                .setScale(2, RoundingMode.HALF_UP);
+        Map<Pais, Long> clientsPerPais = new EnumMap<>(Pais.class);
+        List<Object[]> resultatsPais = clientRepository.comptarClientsPerPais();
 
-        BigDecimal totalGlobalMXN = totalGlobalEuros
-                .multiply(Divisa.MXN.getTaxaCanviEuro())
-                .setScale(2, RoundingMode.HALF_UP);
+        for (Object[] fila : resultatsPais) {
+            Pais pais = (Pais) fila[0];
+            Long quantitat = (Long) fila[1];
+
+            if (pais != null) {
+                clientsPerPais.put(pais, quantitat);
+            }
+        }
+
+        Map<PlataformaContacte, Long> clientsPerPlataforma = new EnumMap<>(PlataformaContacte.class);
+        List<Object[]> resultatsPlataforma = clientRepository.comptarClientsPerPlataforma();
+
+        for (Object[] fila : resultatsPlataforma) {
+            PlataformaContacte plataforma = (PlataformaContacte) fila[0];
+            Long quantitat = (Long) fila[1];
+
+            if (plataforma != null) {
+                clientsPerPlataforma.put(plataforma, quantitat);
+            }
+        }
 
         Integer hores = clientRepository.sumarHoresTotals();
+        Long projectesMes = clientRepository.comptarProjectesEntreDates(iniciMes, fiMes);
 
-        long projectesMes = clientRepository.comptarProjectesEntreDates(iniciMes, fiMes);
+        Map<Divisa, BigDecimal> brutPerDivisa = new EnumMap<>(Divisa.class);
+        Map<Divisa, BigDecimal> impostosPerDivisa = new EnumMap<>(Divisa.class);
+        Map<Divisa, BigDecimal> netPerDivisa = new EnumMap<>(Divisa.class);
 
-        long upwork = clientRepository.comptarPerPlataforma(PlataformaContacte.UPWORK);
-        long fiverr = clientRepository.comptarPerPlataforma(PlataformaContacte.FIVERR);
-        long wallapop = clientRepository.comptarPerPlataforma(PlataformaContacte.WALLAPOP);
+        BigDecimal brutTotalEuros = BigDecimal.ZERO;
+        BigDecimal impostosTotalEuros = BigDecimal.ZERO;
+        BigDecimal netTotalEuros = BigDecimal.ZERO;
 
-        long espanya = clientRepository.comptarPerPais(Pais.ESPANYA);
-        long eua = clientRepository.comptarPerPais(Pais.EUA);
-        long mexic = clientRepository.comptarPerPais(Pais.MEXIC);
+        for (Object[] fila : clientRepository.sumarBeneficiBrutPerDivisa()) {
+            Divisa divisa = (Divisa) fila[0];
+            BigDecimal valor = (BigDecimal) fila[1];
+            brutPerDivisa.put(divisa, valor);
+            brutTotalEuros = brutTotalEuros.add(valor.divide(serveiCanviTaxa.obtenirTaxa(divisa), 2, RoundingMode.HALF_UP));
+        }
 
-        Map<Pais, Long> clientsPerPais = new EnumMap<>(Pais.class);
-        clientsPerPais.put(Pais.ESPANYA, espanya);
-        clientsPerPais.put(Pais.EUA, eua);
-        clientsPerPais.put(Pais.MEXIC, mexic);
+        for (Object[] fila : clientRepository.sumarImpostosPerDivisa()) {
+            Divisa divisa = (Divisa) fila[0];
+            BigDecimal valor = (BigDecimal) fila[1];
+            impostosPerDivisa.put(divisa, valor);
+            impostosTotalEuros = impostosTotalEuros.add(valor.divide(serveiCanviTaxa.obtenirTaxa(divisa), 2, RoundingMode.HALF_UP));
+        }
+
+        for (Object[] fila : clientRepository.sumarBeneficiNetPerDivisa()) {
+            Divisa divisa = (Divisa) fila[0];
+            BigDecimal valor = (BigDecimal) fila[1];
+            netPerDivisa.put(divisa, valor);
+            netTotalEuros = netTotalEuros.add(valor.divide(serveiCanviTaxa.obtenirTaxa(divisa), 2, RoundingMode.HALF_UP));
+        }
+
+        Map<Divisa, BigDecimal> comissionsPerDivisa = new EnumMap<>(Divisa.class);
+        BigDecimal comissionsTotalEuros = BigDecimal.ZERO;
+
+        for (Object[] fila : clientRepository.sumarComissionsPerDivisa()) {
+            Divisa divisa = (Divisa) fila[0];
+            BigDecimal valor = (BigDecimal) fila[1];
+            comissionsPerDivisa.put(divisa, valor);
+            comissionsTotalEuros = comissionsTotalEuros.add(valor.divide(serveiCanviTaxa.obtenirTaxa(divisa), 2, RoundingMode.HALF_UP));
+        }
 
         return EstadistiquesDTO.builder()
                 .totalClients(totalClients)
                 .projectesAquestMes(projectesMes)
                 .horesTotals(hores)
-                .clientsEspanya(espanya)
-                .clientsEUA(eua)
-                .clientsMexic(mexic)
                 .comandesPendents(comandesPendents)
                 .comandesEntregades(comandesEntregades)
                 .comandesCancelades(comandesCancelades)
-                .clientsUpwork(upwork)
-                .clientsFiverr(fiverr)
-                .clientsWallapop(wallapop)
+                .ingressosPerDivisa(ingressosPerDivisa)
                 .ingressosTotalsEuros(totalGlobalEuros)
-                .ingressosTotalsUSD(totalGlobalUSD)
-                .ingressosTotalsMXN(totalGlobalMXN)
+                .clientsPerPais(clientsPerPais)
+                .clientsPerPlataforma(clientsPerPlataforma)
+                .beneficiBrutPerDivisa(brutPerDivisa)
+                .impostosPerDivisa(impostosPerDivisa)
+                .beneficiNetPerDivisa(netPerDivisa)
+                .beneficiBrutTotalEuros(brutTotalEuros)
+                .impostosTotalEuros(impostosTotalEuros)
+                .beneficiNetTotalEuros(netTotalEuros)
+                .comissionsPerDivisa(comissionsPerDivisa)
+                .totalComissionsEuros(comissionsTotalEuros)
                 .build();
     }
 }

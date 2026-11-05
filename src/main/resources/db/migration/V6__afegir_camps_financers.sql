@@ -1,0 +1,5 @@
+ALTER TABLE clients
+ADD COLUMN base_imposable DECIMAL(10, 2) DEFAULT 0,
+ADD COLUMN iva_import DECIMAL(10, 2) DEFAULT 0,
+ADD COLUMN comissio_import DECIMAL(10, 2) DEFAULT 0,
+ADD COLUMN benefici_net DECIMAL(10, 2) DEFAULT 0;

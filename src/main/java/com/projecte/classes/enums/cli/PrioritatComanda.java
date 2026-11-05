@@ -18,14 +18,6 @@ public enum PrioritatComanda {
         this.ordre = ordre;
     }
 
-    public boolean esUrgent() {
-        return this == URGENT || this == ENDARRERIDA;
-    }
-
-    public boolean necessitaAvis() {
-        return this != LLUNYANA;
-    }
-
     @Override
     public String toString() {
         return getTipusPrioritat();

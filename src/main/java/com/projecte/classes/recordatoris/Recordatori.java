@@ -10,12 +10,11 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-//Classe que simbolitza cada recordatori d'entrega d'un projecte
-
 @NoArgsConstructor
 @Getter
 @Setter
 public class Recordatori {
+
     private Client client;
     private LocalDate dataEntrega;
     private long diesRestants;
@@ -65,26 +64,12 @@ public class Recordatori {
         }
     }
 
-    public boolean esLlunyana() {return prioritat == PrioritatComanda.LLUNYANA;}
-
-    public boolean esNormal() {
-        return prioritat == PrioritatComanda.NORMAL;
-    }
-
-    public boolean esPropera() {
-        return prioritat == PrioritatComanda.PROPERA;
-    }
-
     public boolean esUrgent() {
         return prioritat == PrioritatComanda.URGENT;
     }
 
     public boolean esEndarrerit() {
         return prioritat == PrioritatComanda.ENDARRERIDA;
-    }
-
-    public boolean necessitaRecordatori(int diesAvis) {
-        return esEndarrerit() || esUrgent() || diesRestants <= diesAvis;
     }
 
     public boolean esCritic() {

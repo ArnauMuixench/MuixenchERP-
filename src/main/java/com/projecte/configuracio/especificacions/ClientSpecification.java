@@ -11,8 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ClientSpecification {
-    private ClientSpecification() {
-    }
+    private ClientSpecification() {}
 
     public static Specification<Client> nomConte(String nom) {
         return (root, query, cb) -> {
@@ -30,7 +29,6 @@ public class ClientSpecification {
 
     public static Specification<Client> plataformaEs(PlataformaContacte plataforma) {
         return (root, query, cb) -> {
-
             if (plataforma == null) {
                 return cb.conjunction();
             }
@@ -51,7 +49,6 @@ public class ClientSpecification {
 
     public static Specification<Client> estatEs(EstatComanda estat) {
         return (root, query, cb) -> {
-
             if (estat == null) {
                 return cb.conjunction();
             }
@@ -62,7 +59,6 @@ public class ClientSpecification {
 
     public static Specification<Client> paisEs(Pais pais) {
         return (root, query, cb) -> {
-
             if (pais == null) {
                 return cb.conjunction();
             }
@@ -83,7 +79,6 @@ public class ClientSpecification {
 
     public static Specification<Client> prioritatEs(PrioritatComanda prioritat) {
         return (root, query, cb) -> {
-
             if (prioritat == null) {
                 return cb.conjunction();
             }

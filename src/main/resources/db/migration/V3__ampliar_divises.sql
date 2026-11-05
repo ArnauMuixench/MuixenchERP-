@@ -1,0 +1,2 @@
+ALTER TABLE taxes_canvi
+MODIFY COLUMN divisa VARCHAR(10) NOT NULL;

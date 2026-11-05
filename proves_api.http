@@ -1,0 +1,13 @@
+### 1. LOGIN (Obtenir Token JWT)
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{
+    "nomUsuari": "Arnau Casals"
+    "contrassenya": "CameliaArnau-13072024"
+}
+
+### 2. OBTENIR CLIENTS (Prova amb el token)
+GET http://localhost:8081/api/clients
+Authorization: Bearer <eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBcm5hdSBDYXNhbHMiLCJpYXQiOjE3OTI5NjY3MjUsImV4cCI6MTc5MzA1MzEyNX0.Jsicb-m9xJsUBQBThIgw2mxjghhwxQm505QA00xxj8o
+>

@@ -118,6 +118,7 @@ public class FinestraLogin extends JFrame {
             navegador.obrirPrincipal();
             dispose();
         } catch (Exception ex) {
+            ex.printStackTrace();
             Dialogs.error(this, ex);
         }
     }

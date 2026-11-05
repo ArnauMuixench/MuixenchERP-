@@ -5,10 +5,6 @@ import java.awt.*;
 public class GridBagConstraintsUtil {
     private GridBagConstraintsUtil() {}
 
-    //----------------------------------------------------------------------------------------------
-    // CREACIÓ DELS GRID BAG CONSTRAINTS
-    //----------------------------------------------------------------------------------------------
-
     public static GridBagConstraints crear(int dalt, int esquerra, int baix, int dreta) {
         GridBagConstraints gbc = new GridBagConstraints();
 
@@ -42,12 +38,6 @@ public class GridBagConstraintsUtil {
         return crearWest(6, 6, 6, 6);
     }
 
-
-
-    //----------------------------------------------------------------------------------------------
-    // POSICIÓ BÀSICA
-    //----------------------------------------------------------------------------------------------
-
     public static GridBagConstraints posicio(GridBagConstraints gbc, int x, int y, int amplada) {
         GridBagConstraints resultat = copiar(gbc);
 
@@ -65,12 +55,6 @@ public class GridBagConstraintsUtil {
     public static GridBagConstraints posicio(GridBagConstraints gbc, int y) {
         return posicio(gbc, 0, y, 2);
     }
-
-
-
-    //----------------------------------------------------------------------------------------------
-    // POSICIONS I ALINEACIONS
-    //----------------------------------------------------------------------------------------------
 
     public static GridBagConstraints posicioCentrada(GridBagConstraints gbc, int x, int y) {
         GridBagConstraints resultat = posicio(gbc, x, y);
@@ -117,12 +101,6 @@ public class GridBagConstraintsUtil {
         return resultat;
     }
 
-
-
-    //----------------------------------------------------------------------------------------------
-    // POSICIONS DE LES CANTONADES
-    //----------------------------------------------------------------------------------------------
-
     public static GridBagConstraints posicioSuperiorEsquerra(GridBagConstraints gbc, int x, int y) {
         GridBagConstraints resultat = posicio(gbc, x, y);
 
@@ -159,12 +137,6 @@ public class GridBagConstraintsUtil {
         return resultat;
     }
 
-
-
-    //----------------------------------------------------------------------------------------------
-    // EXPANSIÓ DEL COMPONENT
-    //----------------------------------------------------------------------------------------------
-
     public static GridBagConstraints posicioHoritzontal(GridBagConstraints gbc, int x, int y) {
         GridBagConstraints resultat = posicio(gbc, x, y);
 
@@ -192,12 +164,6 @@ public class GridBagConstraintsUtil {
         return resultat;
     }
 
-
-
-    //----------------------------------------------------------------------------------------------
-    // POSICIÓ PERSONALITZADA
-    //----------------------------------------------------------------------------------------------
-
     public static GridBagConstraints posicio(GridBagConstraints gbc, int x, int y, int fill, int anchor) {
         GridBagConstraints resultat = posicio(gbc, x, y);
 
@@ -206,12 +172,6 @@ public class GridBagConstraintsUtil {
 
         return resultat;
     }
-
-
-
-    //----------------------------------------------------------------------------------------------
-    // UTILITATS PRIVADES
-    //----------------------------------------------------------------------------------------------
 
     private static GridBagConstraints copiar(GridBagConstraints gbc) {
         return (GridBagConstraints) gbc.clone();

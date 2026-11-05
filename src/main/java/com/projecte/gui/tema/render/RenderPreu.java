@@ -24,7 +24,7 @@ public class RenderPreu extends DefaultTableCellRenderer {
 
         if (!seleccionat) {
             setForeground(ColorsUI.TEXT_FOSC);
-            setBackground(ColorsUI.FONS_FORMULARI);
+            setBackground(ColorsUI.FONS);
         }
 
         return this;

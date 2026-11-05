@@ -231,7 +231,6 @@ public class ServeiUsuari {
         actualitzarRol(usuari, rol);
     }
 
-    //Generació de tokens de verificació.
     private String generarToken() {
         return UUID.randomUUID().toString().replace("-", "");
     }
@@ -410,5 +409,9 @@ public class ServeiUsuari {
         if (actual == null || actual.getRol() != Rol.ADMINISTRADOR) {
             throw new ValidacioException("Només els administradors poden gestionar els usuaris");
         }
+    }
+
+    public Usuari obtenirPerId(int id) {
+        return usuariRepository.findById(id).orElseThrow(() -> new UsuariNulException("No s'ha trobat l'usuari"));
     }
 }

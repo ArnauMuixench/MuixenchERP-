@@ -15,10 +15,6 @@ public class TemaUI {
 
     private TemaUI() {}
 
-    //-------------------------------------------------------------------------------------
-    //TEXT
-    //-------------------------------------------------------------------------------------
-
     public static void aplicarTitol(JLabel titol) {
         titol.setForeground(ColorsUI.TEXT_FOSC);
         titol.setHorizontalAlignment(SwingConstants.CENTER);
@@ -84,12 +80,6 @@ public class TemaUI {
         combo.setFont(FONT_NORMAL);
     }
 
-
-
-    //-------------------------------------------------------------------------------------
-    //TIPUS DE FINESTRA (+ FRAME)
-    //-------------------------------------------------------------------------------------
-
     public static void aplicarFrame(JFrame frame) {
         frame.getContentPane().setBackground(ColorsUI.FONS);
         frame.setMinimumSize(new Dimension(1000, 700));
@@ -127,12 +117,6 @@ public class TemaUI {
         dialog.setForeground(ColorsUI.TEXT_FOSC);
         dialog.getContentPane().setBackground(ColorsUI.FONS);
     }
-
-
-
-    //-------------------------------------------------------------------------------------
-    //TIPUS DE FUNCIONALITATS
-    //-------------------------------------------------------------------------------------
 
     public static void aplicarSpinner(JSpinner filadora) {
         filadora.setFont(FONT_NORMAL);

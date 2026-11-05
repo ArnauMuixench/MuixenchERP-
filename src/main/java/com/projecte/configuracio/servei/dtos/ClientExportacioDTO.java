@@ -8,7 +8,6 @@ import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Map;
 
 @Getter
 public class ClientExportacioDTO {
@@ -71,11 +70,9 @@ public class ClientExportacioDTO {
         Divisa divisaOriginal = client.getDivisa();
 
         if (preuBase != null && preuBase.signum() > 0 && divisaOriginal != null) {
-            Map<Divisa, BigDecimal> conversions = serveiPreu.ferConversions(preuBase, divisaOriginal);
-
-            this.preuEuros = conversions.getOrDefault(Divisa.EURO, BigDecimal.ZERO);
-            this.preuUSD = conversions.getOrDefault(Divisa.USD, BigDecimal.ZERO);
-            this.preuMXN = conversions.getOrDefault(Divisa.MXN, BigDecimal.ZERO);
+            this.preuEuros = serveiPreu.convertir(preuBase, divisaOriginal, Divisa.EURO);
+            this.preuUSD = serveiPreu.convertir(preuBase, divisaOriginal, Divisa.USD);
+            this.preuMXN = serveiPreu.convertir(preuBase, divisaOriginal, Divisa.MXN);
         } else {
             this.preuEuros = BigDecimal.ZERO;
             this.preuUSD = BigDecimal.ZERO;

@@ -6,18 +6,37 @@ import java.math.BigDecimal;
 
 @Getter
 public enum Divisa {
-    EURO("Euro","€", BigDecimal.ONE),
-    USD("Dòlar estatunidenc","$", new BigDecimal("1.17")),
-    MXN("Pes mexicà","$MX", new BigDecimal("21.85"));
+
+    //Divises registrades al sistema
+    EURO("Euro","€"),
+    USD("Dòlar estatunidenc","$"),
+    MXN("Pes mexicà","MX$"),
+    GBP("Lliura esterlina", "£"),
+    JPY("Ien japonès", "¥"),
+    CHF("Franc suís", "CHF"),
+    CAD("Dòlar canadenc", "CA$"),
+    ARS("Pes argentí", "ARS$"),
+    COP("Pes colombià", "COL$"),
+    KWD("Dinar kuwaití", "د.ك "),
+    NOK("Corona noruega", "kr"),
+    DKK("Corona danesa", "kr"),
+    SEK("Corona sueca", "kr"),
+    CZK("Corona txeca", "kr"),
+    ISK("Corona islandesa", "kr"),
+    PAB("Balboa panameny", "B/."),
+    BGN("Lev búlgar", "лв"),
+    HUF("Flòrint hongarès", "Ft"),
+    RON("Leu romanès", "lei"),
+    PLN("Zloty polonès", "zł"),
+    RSD("Dinar serbi", "дин."),
+    ALL("Lek albanès", "L");
 
     private final String nomMoneda;
     private final String simbol;
-    private final BigDecimal taxaCanviEuro;
 
-    Divisa(String nomMoneda, String simbol, BigDecimal taxaEuro) {
+    Divisa(String nomMoneda, String simbol) {
         this.nomMoneda = nomMoneda;
         this.simbol = simbol;
-        this.taxaCanviEuro = taxaEuro;
     }
 
     @Override

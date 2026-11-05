@@ -100,7 +100,6 @@ public final class ComboBoxUI {
         }
     }
 
-    @SuppressWarnings("unchecked")
     public static <T> T obtenir(JComboBox<T> combo) {
         return (T) combo.getSelectedItem();
     }

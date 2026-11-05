@@ -16,7 +16,7 @@ public class Dialogs {
     }
 
     public static void error(Component parent, Exception ex) {
-        String missatge = "";
+        String missatge = ""; //Variable String per a emmagatzemar el missatge.
 
         if (ex != null) {
             missatge = ex.getMessage();
@@ -38,6 +38,7 @@ public class Dialogs {
     }
 
     public static boolean confirmar(Component parent, String missatge) {
+
         return JOptionPane.showConfirmDialog(parent, missatge, TITOL_CONFIRMACIO, JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;
     }
 

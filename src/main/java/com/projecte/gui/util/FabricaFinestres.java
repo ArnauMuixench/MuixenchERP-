@@ -25,6 +25,7 @@ public class FabricaFinestres {
     private final ServeiPermissos serveiPermissos;
     private final ServeiDashboard serveiDashboard;
     private final ServeiExportacions serveiExportacions;
+    private final ServeiCanviTaxa serveiCanviTaxa;
 
     public FabricaFinestres(
             ServeiClient serveiClient,
@@ -35,7 +36,8 @@ public class FabricaFinestres {
             ServeiSessioUsuari serveiSessioUsuari,
             ServeiPermissos serveiPermissos,
             ServeiDashboard serveiDashboard,
-            ServeiExportacions serveiExportacions
+            ServeiExportacions serveiExportacions,
+            ServeiCanviTaxa serveiCanviTaxa
     ) {
         this.serveiClient = serveiClient;
         this.serveiUsuari = serveiUsuari;
@@ -46,6 +48,8 @@ public class FabricaFinestres {
         this.serveiPermissos = serveiPermissos;
         this.serveiDashboard = serveiDashboard;
         this.serveiExportacions = serveiExportacions;
+        this.serveiCanviTaxa = serveiCanviTaxa;
+
     }
 
     public FinestraLogin crearLogin(Navegador navegador) {
@@ -69,7 +73,7 @@ public class FabricaFinestres {
         PanellTaulaClients taula = new PanellTaulaClients(serveiPreu, serveiExportacions);
         PanellCerca cerca = new PanellCerca();
 
-        return new FinestraPrincipal(serveiClient, serveiRecordatoris, serveiSessioUsuari, formulari, taula, cerca, navegador, serveiDashboard, serveiEstadistiques, serveiExportacions);
+        return new FinestraPrincipal(serveiClient, serveiRecordatoris, serveiSessioUsuari, formulari, taula, cerca, navegador, serveiDashboard, serveiEstadistiques, serveiExportacions, serveiCanviTaxa);
     }
 
     public FinestraConfiguracio crearConfiguracio(FinestraPrincipal principal, Navegador navegador) {
@@ -80,8 +84,8 @@ public class FabricaFinestres {
         return new FinestraRecordatoris(serveiRecordatoris, navegador);
     }
 
-    public FinestraEstadistiques crearEstadistiques(Navegador navegador) {
-        return new FinestraEstadistiques(serveiEstadistiques, navegador);
+    public FinestraEstadistiques crearEstadistiques(ServeiCanviTaxa serveiCanviTaxa, Navegador navegador) {
+        return new FinestraEstadistiques(serveiEstadistiques, serveiCanviTaxa, navegador);
     }
 
     public FinestraVerificacioCorreu crearVerificacioCorreu(String nouCorreu, Navegador navegador) {

@@ -34,7 +34,7 @@ public class TargetaEstadistica extends JPanel {
     private void configurarPanell() {
         setLayout(new BorderLayout());
         setOpaque(true);
-        setBackground(ColorsUI.FONS_FORMULARI);
+        setBackground(ColorsUI.FONS);
         setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(ColorsUI.BORDA, 1, true), new EmptyBorder(15, 15, 15, 15)));
 
         setPreferredSize(new Dimension(230, 130));

@@ -18,10 +18,6 @@ public enum EstatComanda {
         return this == ENTREGADA || this == CANCELADA;
     }
 
-    public boolean esEditable() {
-        return this == PENDENT;
-    }
-
     @Override
     public String toString() {
         return getDescripcio();

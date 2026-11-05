@@ -10,6 +10,9 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
+import javax.swing.SwingUtilities;
 
 public class PanellResumDashboard extends JPanel {
     private JTable taulaProperesEntregues;
@@ -61,36 +64,40 @@ public class PanellResumDashboard extends JPanel {
 
     private JPanel crearPanellEntregues() {
         JPanel panell = new JPanel(new BorderLayout());
-
-        panell.setBorder(
-                BorderFactory.createTitledBorder("Properes entregues")
-        );
-
-
+        panell.setBorder(BorderFactory.createTitledBorder("Properes entregues"));
         panell.add(new JScrollPane(taulaProperesEntregues));
+
+        panell.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (!SwingUtilities.isDescendingFrom(e.getComponent(), taulaProperesEntregues)) {
+                    taulaProperesEntregues.clearSelection();
+                }
+            }
+        });
 
         return panell;
     }
 
     private JPanel crearPanellUrgents() {
         JPanel panell = new JPanel(new BorderLayout());
-
-        panell.setBorder(
-                BorderFactory.createTitledBorder("Entregues urgents")
-        );
-
+        panell.setBorder(BorderFactory.createTitledBorder("Entregues urgents"));
 
         JScrollPane scroll = Panells.scroll(taulaUrgents);
 
-        scroll.setVerticalScrollBarPolicy(
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
-        );
-
-        scroll.setHorizontalScrollBarPolicy(
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
-        );
+        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 
         panell.add(scroll, BorderLayout.CENTER);
+
+        panell.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (!SwingUtilities.isDescendingFrom(e.getComponent(), taulaUrgents)) {
+                    taulaUrgents.clearSelection();
+                }
+            }
+        });
 
         return panell;
     }
@@ -134,5 +141,10 @@ public class PanellResumDashboard extends JPanel {
                     recordatori.getPrioritat()
             });
         }
+    }
+
+    public void desseleccionarTaules() {
+        if (taulaProperesEntregues != null) taulaProperesEntregues.clearSelection();
+        if (taulaUrgents != null) taulaUrgents.clearSelection();
     }
 }

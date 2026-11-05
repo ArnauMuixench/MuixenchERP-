@@ -23,7 +23,6 @@ public final class BarraEinesUI extends JToolBar {
         setBorder(new EmptyBorder(8, 8, 8, 8));
     }
 
-    //Afegir
     public void afegir(Component component) {
         add(component);
     }
@@ -32,7 +31,6 @@ public final class BarraEinesUI extends JToolBar {
         add(accio);
     }
 
-    //Separadors
     public void afegirSeparador() {
         addSeparator(new Dimension(ESPAI, 0));
     }
@@ -41,7 +39,6 @@ public final class BarraEinesUI extends JToolBar {
         addSeparator(new Dimension(mida, 0));
     }
 
-    //Espais
     public void afegirEspai(int mida) {
         add(Box.createHorizontalStrut(mida));
     }
@@ -50,7 +47,6 @@ public final class BarraEinesUI extends JToolBar {
         add(Box.createHorizontalGlue());
     }
 
-    //Utilitats
     public void habilitarTot() {
         for (Component component : getComponents()) {
             component.setEnabled(true);

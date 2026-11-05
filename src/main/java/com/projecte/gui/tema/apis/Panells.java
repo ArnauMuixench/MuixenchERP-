@@ -5,37 +5,25 @@ import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-/**
- * Fàbrica centralitzada i definitiva per a la creació de contenidors Swing.
- * Garanteix la consistència visual, elimina el codi boilerplate i està dissenyada
- * per escalar amb el creixement de l'aplicació.
- *
- * REGLA D'OR: Mai s'ha d'instanciar 'new JPanel()' fora d'aquesta classe.
- */
 public final class Panells {
-
-    // Constants de disseny per a consistència global
     private static final int DISTANCIA_BOTONS = 10;
     private static final int MARGE_BOTONS = 0;
     private static final int DISTANCIA_FILA = 15;
     private static final int MARGE_FILA = 5;
     private static final int MARGE_ESTANDARD = 15;
 
-    private Panells() {
-        // Classe d'utilitat: constructor privat per evitar instanciació
+    private Panells() {}
+
+    public static JPanel crear() {
+        JPanel panell = new JPanel();
+        TemaUI.aplicarPanell(panell);
+
+        return panell;
     }
 
-    // =====================================================================
-    // 1. MÈTODE BASE (El cor de la fàbrica)
-    // =====================================================================
-
-    /**
-     * Crea un panell amb qualsevol LayoutManager, hi aplica el tema base
-     * i hi afegeix components opcionals de forma segura (null-safe).
-     */
     public static JPanel crear(LayoutManager layout, Component... components) {
         JPanel panell = new JPanel(layout);
-        TemaUI.aplicarPanell(panell); // Garanteix que TOTS els panells tinguin el tema
+        TemaUI.aplicarPanell(panell);
 
         if (components != null) {
             for (Component component : components) {
@@ -46,10 +34,6 @@ public final class Panells {
         }
         return panell;
     }
-
-    // =====================================================================
-    // 2. LAYOUTS BÀSICS (Constructors primaris)
-    // =====================================================================
 
     public static JPanel vertical(Component... components) {
         JPanel panell = new JPanel();
@@ -97,33 +81,18 @@ public final class Panells {
         return grid(files, columnes, 10, 10, components);
     }
 
-    /**
-    * Layout flexible per a layouts complexos. Retorna el panell buit perquè
-    * el desenvolupador afegeixi components amb GridBagConstraints manualment si cal.
-    */
     public static JPanel gridBag() {
         return crear(new GridBagLayout());
     }
 
-    /**
-     * Layout per a assistents (wizards) o vistes que canvien dinàmicament.
-     */
     public static JPanel cardLayout() {
         return crear(new CardLayout());
     }
-
-    // =====================================================================
-    // 3. ESTRUCTURES SEMÀNTIQUES (Patrons de disseny UI recurrents)
-    // =====================================================================
 
     public static JPanel principal() {
         return crear(new BorderLayout());
     }
 
-    /**
-     * Crea un panell BorderLayout i assigna els components a les zones especificades.
-     * Els paràmetres nuls s'ignoren, permetent configuracions parcials.
-     */
     public static JPanel border(Component center, Component north, Component south, Component east, Component west) {
         JPanel panell = principal();
         if (center != null) panell.add(center, BorderLayout.CENTER);
@@ -203,10 +172,6 @@ public final class Panells {
         return panell;
     }
 
-    // =====================================================================
-    // 4. DECORADORS (Wrappers per millorar panells existents)
-    // =====================================================================
-
     public static JPanel ambPadding(JPanel panell, int dalt, int esquerra, int baix, int dreta) {
         panell.setBorder(BorderFactory.createEmptyBorder(dalt, esquerra, baix, dreta));
         return panell;
@@ -231,10 +196,6 @@ public final class Panells {
                 0, 0, FontsUI.TITOL, ColorsUI.TEXT_FOSC));
         return panell;
     }
-
-    // =====================================================================
-    // 5. COMPONENTS COMPOSTOS I UTILITATS D'ESPAI
-    // =====================================================================
 
     public static JScrollPane scroll(Component component) {
         JScrollPane scroll = new JScrollPane(component);
@@ -277,7 +238,6 @@ public final class Panells {
         return sep;
     }
 
-    // Utilitats d'espaiat (per evitar Box.createVerticalStrut manual)
     public static Component espaiVertical(int pixels) {
         return Box.createVerticalStrut(pixels);
     }
@@ -289,10 +249,6 @@ public final class Panells {
     public static Component glueVertical() {
         return Box.createVerticalGlue();
     }
-
-    // =====================================================================
-    // 6. PANELLS DE BOTONS
-    // =====================================================================
 
     public static JPanel botonsFlow(JButton... botons) {
         return botonsFlow(FlowLayout.CENTER, botons);
@@ -309,10 +265,6 @@ public final class Panells {
     public static JPanel botonsGrid(JButton... botons) {
         return grid(1, botons.length, DISTANCIA_BOTONS, 0, (Component[]) botons);
     }
-
-    // =====================================================================
-    // 7. MÈTODES AUXILIARS PRIVATS
-    // =====================================================================
 
     private static void centrarComponentsHoritzontalment(JPanel panell) {
         for (Component component : panell.getComponents()) {

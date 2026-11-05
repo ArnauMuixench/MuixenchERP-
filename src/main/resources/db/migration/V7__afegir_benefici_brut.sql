@@ -1,0 +1,2 @@
+ALTER TABLE clients
+ADD COLUMN benefici_brut DECIMAL(10, 2) DEFAULT 0.00;

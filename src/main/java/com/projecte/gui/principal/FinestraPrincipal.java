@@ -3,23 +3,30 @@ package com.projecte.gui.principal;
 import com.projecte.classes.Client;
 import com.projecte.configuracio.dialogs.Dialogs;
 import com.projecte.configuracio.servei.*;
+import com.projecte.configuracio.servei.dtos.EstatDivisesDTO;
 import com.projecte.configuracio.servei.filtres.FiltreClient;
 import com.projecte.gui.dashboard.PanellDashboard;
 import com.projecte.gui.estadistiques.PanellEstadistiques;
 import com.projecte.gui.recordatoris.DialogRecordatoris;
 import com.projecte.gui.recordatoris.PanellRecordatoris;
-import com.projecte.gui.tema.apis.Botons;
-import com.projecte.gui.tema.apis.MidesUI;
-import com.projecte.gui.tema.apis.Panells;
-import com.projecte.gui.tema.apis.TemaUI;
+import com.projecte.gui.tema.apis.*;
 import com.projecte.gui.tema.components.basics.BarraEinesUI;
 import com.projecte.gui.tema.components.basics.BarraEstatUI;
+import com.projecte.gui.tema.components.basics.EtiquetaUI;
 import com.projecte.gui.tema.components.compostos.PanellDividitUI;
+import com.projecte.gui.tema.components.compostos.PanellUI;
 import com.projecte.gui.tema.components.compostos.PestanyesUI;
+import com.projecte.gui.tema.listeners.EscoltadorsAccionsUI;
 import com.projecte.gui.util.Navegador;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.AWTEvent;
+import java.awt.Toolkit;
+import java.awt.event.AWTEventListener;
+import java.awt.event.MouseEvent;
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
 import java.util.List;
 
 public class FinestraPrincipal extends JFrame {
@@ -33,9 +40,7 @@ public class FinestraPrincipal extends JFrame {
     private final ServeiDashboard serveiDashboard;
     private final ServeiEstadistiques serveiEstadistiques;
     private final ServeiExportacions serveiExportacions;
-
-    //Implementar ServeiBenefici a futur
-    //private final ServeiBenefici serveiBenefici;
+    private final ServeiCanviTaxa serveiCanviTaxa;
 
     private PestanyesUI pestanyes;
 
@@ -50,6 +55,9 @@ public class FinestraPrincipal extends JFrame {
     private JButton botoConfiguracio;
     private JButton botoTancarSessio;
     private JButton botoExportar;
+    private JButton botoActualitzarDivises;
+
+    private JLabel etiquetaEstatDivises;
 
     private Timer temporitzador;
 
@@ -58,18 +66,18 @@ public class FinestraPrincipal extends JFrame {
 
     private int indexRecordatoris;
 
-    public FinestraPrincipal(ServeiClient serveiClient, ServeiRecordatoris serveiRecordatoris, ServeiSessioUsuari serveiSessioUsuari, PanellFormulariClient panellFormulariClient, PanellTaulaClients panellTaulaClients, PanellCerca panellCerca, Navegador navegador, ServeiDashboard serveiDashboard, ServeiEstadistiques serveiEstadistiques, ServeiExportacions serveiExportacions) {
+    public FinestraPrincipal(ServeiClient serveiClient, ServeiRecordatoris serveiRecordatoris, ServeiSessioUsuari serveiSessioUsuari, PanellFormulariClient panellFormulariClient, PanellTaulaClients panellTaulaClients, PanellCerca panellCerca, Navegador navegador, ServeiDashboard serveiDashboard, ServeiEstadistiques serveiEstadistiques, ServeiExportacions serveiExportacions, ServeiCanviTaxa serveiCanviTaxa) {
         this.serveiClient = serveiClient;
         this.serveiRecordatoris = serveiRecordatoris;
         this.panellFormulariClient = panellFormulariClient;
         this.panellTaulaClients = panellTaulaClients;
         this.panellCerca = panellCerca;
-        //this.serveiBenefici = serveiBenefici;
         this.serveiSessioUsuari = serveiSessioUsuari;
         this.navegador = navegador;
         this.serveiDashboard = serveiDashboard;
         this.serveiEstadistiques = serveiEstadistiques;
         this.serveiExportacions = serveiExportacions;
+        this.serveiCanviTaxa = serveiCanviTaxa;
 
         inicialitzarComponents();
         configurarFinestra();
@@ -90,16 +98,43 @@ public class FinestraPrincipal extends JFrame {
 
         getRootPane().setDefaultButton(botoDesar);
 
+        Toolkit.getDefaultToolkit().addAWTEventListener(new AWTEventListener() {
+            @Override
+            public void eventDispatched(AWTEvent event) {
+                if (event instanceof MouseEvent && event.getID() == MouseEvent.MOUSE_PRESSED) {
+                    MouseEvent me = (MouseEvent) event;
+
+                    if (me.getButton() == MouseEvent.BUTTON1 && me.getComponent() != null) {
+                        JTable taulaClicada = (JTable) SwingUtilities.getAncestorOfClass(JTable.class, me.getComponent());
+                        JPopupMenu menuClicat = (JPopupMenu) SwingUtilities.getAncestorOfClass(JPopupMenu.class, me.getComponent());
+                        JButton botoClicat = (JButton) SwingUtilities.getAncestorOfClass(JButton.class, me.getComponent());
+
+                        boolean esDinsDelFormulari = SwingUtilities.isDescendingFrom(me.getComponent(), panellFormulariClient);
+                        boolean esPressionaModificar = SwingUtilities.isDescendingFrom(me.getComponent(), botoModificar);
+                        boolean esPressionaEliminar = SwingUtilities.isDescendingFrom(me.getComponent(), botoEliminar);
+                        if (taulaClicada == null && menuClicat == null && botoClicat == null && !esDinsDelFormulari && !esPressionaModificar && !esPressionaEliminar) {
+                            deseleccionarTotesLesTaules();
+                        }
+                    }
+                }
+            }
+        }, AWTEvent.MOUSE_EVENT_MASK);
+
         setVisible(true);
     }
 
-    //Configuració principal de la finestra
     private void inicialitzarComponents() {
         panellDashboard = new PanellDashboard(serveiDashboard);
-        panellEstadistiques = new PanellEstadistiques(serveiEstadistiques);
+        panellEstadistiques = new PanellEstadistiques(serveiEstadistiques, serveiCanviTaxa);
         panellRecordatoris = new PanellRecordatoris(serveiRecordatoris);
         pestanyes = new PestanyesUI();
         barraEstat = new BarraEstatUI();
+
+        etiquetaEstatDivises = EtiquetaUI.crear("carregant estat de les divises...");
+        etiquetaEstatDivises.setFont(FontsUI.PETITA);
+
+        botoActualitzarDivises = Botons.botoSecundari("actualitzarTaxes", "actualitzar.svg");
+        botoActualitzarDivises.setToolTipText("Força la connexió amb FreeCurrencyAPI");
 
         inicialitzarBotons();
     }
@@ -129,10 +164,19 @@ public class FinestraPrincipal extends JFrame {
 
         add(barraEines, BorderLayout.NORTH);
         add(pestanyes, BorderLayout.CENTER);
-        add(barraEstat, BorderLayout.SOUTH);
+
+        JPanel panellInferior = Panells.crear(new BorderLayout());
+        panellInferior.add(barraEstat, BorderLayout.CENTER);
+
+        JPanel panellDivises = Panells.crear(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+        panellDivises.add(etiquetaEstatDivises);
+        panellDivises.add(botoActualitzarDivises);
+
+        panellInferior.add(panellDivises, BorderLayout.EAST);
+
+        add(panellInferior, BorderLayout.SOUTH);
     }
 
-    //Creació de components
     private JSplitPane crearPanellDividit() {
         JScrollPane scrollFormulari = Panells.scroll(panellFormulariClient);
         scrollFormulari.setBorder(null);
@@ -167,7 +211,6 @@ public class FinestraPrincipal extends JFrame {
         return Panells.ambBorderLayout(panellRecordatoris);
     }
 
-    //Configuracions
     private void configurarEvents() {
         panellCerca.addCercarListener(e -> cercarClients());
         panellCerca.addMostrarTotsListener(e -> carregarClients());
@@ -185,6 +228,27 @@ public class FinestraPrincipal extends JFrame {
         botoTancarSessio.addActionListener(e -> tancarSessio());
 
         botoExportar.addActionListener(e -> obrirExportacio());
+
+        EscoltadorsAccionsUI.afegir(botoActualitzarDivises, () -> {
+            botoActualitzarDivises.setEnabled(false);
+            etiquetaEstatDivises.setText("actualitzant...");
+            etiquetaEstatDivises.setForeground(Color.GRAY);
+
+            new Thread(() -> {
+                String resultat = serveiCanviTaxa.forçarActualitzacioManual();
+
+                SwingUtilities.invokeLater(() -> {
+                    actualitzarVisualitzacioEstatDivises();
+                    botoActualitzarDivises.setEnabled(true);
+
+                    if (!resultat.contains("Error")) {
+                        Dialogs.info(this, "S'ha aconseguit establir connexió amb l'API");
+                    } else {
+                        Dialogs.avis(this, "No s'ha pogut establir connexió amb l'API. Es fan servir les últimes dades registrades o les estàtiques");
+                    }
+                });
+            }).start();
+        });
 
         configurarSeleccioTaula();
     }
@@ -249,8 +313,6 @@ public class FinestraPrincipal extends JFrame {
         temporitzador.restart();
     }
 
-
-    //Accions
     private void carregarClients() {
         panellCerca.netejar();
         cercarClients();
@@ -269,9 +331,6 @@ public class FinestraPrincipal extends JFrame {
             Client client = panellFormulariClient.obtenirClient();
 
             serveiClient.desar(client);
-
-            //Funcionalitat a implementar en el futur
-            //serveiBenefici.actualitzar(client);
 
             finalitzarOperacio();
 
@@ -336,8 +395,6 @@ public class FinestraPrincipal extends JFrame {
         pestanyes.canviarTitol(indexRecordatoris, titol);
     }
 
-
-
     private void actualitzarVista() {
         cercarClients();
         actualitzarDashboard();
@@ -377,6 +434,33 @@ public class FinestraPrincipal extends JFrame {
         } catch (Exception ex) {
             ex.printStackTrace();
             Dialogs.error(this, ex);
+        }
+    }
+
+    private void actualitzarVisualitzacioEstatDivises() {
+        EstatDivisesDTO estat = serveiCanviTaxa.obtenirEstatActual();
+
+        etiquetaEstatDivises.setText(estat.getTextEstat());
+        etiquetaEstatDivises.setToolTipText(estat.getToolTip());
+
+        if (estat.isEsOnline()) {
+            etiquetaEstatDivises.setForeground(ColorsUI.EXIT);
+        } else {
+            etiquetaEstatDivises.setForeground(ColorsUI.ERROR);
+        }
+    }
+
+    private void deseleccionarTotesLesTaules() {
+        if (panellTaulaClients != null && panellTaulaClients.getTaula() != null) {
+            panellTaulaClients.getTaula().clearSelection();
+        }
+
+        if (panellDashboard != null) {
+            panellDashboard.desseleccionarTot();
+        }
+
+        if (panellRecordatoris != null) {
+            panellRecordatoris.desSeleccionarTot();
         }
     }
 }

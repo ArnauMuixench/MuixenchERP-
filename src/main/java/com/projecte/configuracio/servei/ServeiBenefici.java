@@ -3,6 +3,7 @@ package com.projecte.configuracio.servei;
 import com.projecte.classes.Client;
 import com.projecte.configuracio.servei.dtos.BeneficiDTO;
 import com.projecte.configuracio.servei.excepcions.cli.ClientNulException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 @Service
+@Slf4j
 public class ServeiBenefici {
     private final ServeiPreu serveiPreu;
 
@@ -20,32 +22,51 @@ public class ServeiBenefici {
         this.serveiPreu = serveiPreu;
     }
 
+    public void aplicarBeneficisAlClient(Client client) {
+        System.out.println("DEBUG: Iniciant càlcul per a: " + client.getNomClient());
+        System.out.println("DEBUG: Preu rellevant: " + client.obtenirPreuRellevant());
+        System.out.println("DEBUG: País seleccionat: " + client.getPais());
+        System.out.println("DEBUG: Plataforma seleccionada: " + client.getContacte());
+
+        if (client.getPais() != null) {
+            System.out.println("DEBUG: Valor de l'IVA a l'Enum: " + client.getPais().getIva());
+        }
+
+        if (client.getContacte() != null) {
+            System.out.println("DEBUG: Valor de la comissió a l'Enum: " + client.getContacte().getComissio());
+        }
+
+        BeneficiDTO beneficis = calcularBeneficiProjecte(client);
+
+        client.setBaseImposable(beneficis.ingressosBruts());
+        client.setComissioImport(beneficis.comissionsPlataforma());
+        client.setBeneficiBrut(beneficis.beneficiBrut());
+        client.setIvaImport(beneficis.ivaImport());
+        client.setBeneficiNet(beneficis.beneficiNet());
+
+        log.debug("Beneficis aplicats a {}: Brut={}, Comissió={}, Benefici brut={}, IVA={}, Net={}",
+                client.getNomClient(), client.getBaseImposable(), client.getComissioImport(),
+                client.getBeneficiBrut(), client.getIvaImport(), client.getBeneficiNet());
+    }
+
     public BeneficiDTO calcularBeneficiProjecte(Client client) {
         validarClient(client);
 
         BigDecimal ingressosBruts = client.obtenirPreuRellevant();
-        BigDecimal costosOperatius = calcularCostosOperatius(client);
-        BigDecimal comissions = calcularComissions(client, ingressosBruts);
-        BigDecimal impostos = calcularImpostos(client, ingressosBruts);
+        if (ingressosBruts == null) ingressosBruts = BigDecimal.ZERO;
 
-        BigDecimal beneficiNet = ingressosBruts.subtract(costosOperatius).subtract(comissions).subtract(impostos);
+        BigDecimal comissions = calcularComissions(client, ingressosBruts);
+        BigDecimal beneficiBrut = ingressosBruts.subtract(comissions);
+        BigDecimal impostos = calcularImpostos(client, ingressosBruts);
+        BigDecimal beneficiNet = beneficiBrut.subtract(impostos);
 
         return new BeneficiDTO(
                 arrodonir(ingressosBruts),
-                arrodonir(costosOperatius),
                 arrodonir(comissions),
+                arrodonir(beneficiBrut),
                 arrodonir(impostos),
                 arrodonir(beneficiNet)
         );
-    }
-
-    private BigDecimal calcularCostosOperatius(Client client) {
-        if (!client.getContacte().isTreballPerHores()) {
-            return BigDecimal.ZERO;
-        }
-
-        int hores = client.getNumHoresTreballades();
-        return costHoraBase.multiply(BigDecimal.valueOf(hores));
     }
 
     private BigDecimal calcularComissions(Client client, BigDecimal ingressos) {
@@ -76,7 +97,6 @@ public class ServeiBenefici {
         if (valor == null) {
             return BigDecimal.ZERO;
         }
-
         return valor.setScale(2, RoundingMode.HALF_UP);
     }
 }
